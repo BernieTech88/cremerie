@@ -17,10 +17,10 @@ INSERT INTO users (first_name, last_name, email, password_hash, role) VALUES
 ('Alex', 'Gagnon', 'alex.owner@example.com',
  '$2y$10$Bl22e.GwcgUx2nVGJpen8u7RQ0t.MA1XGszLu2zYBAr9M.em6IOge',
  'owner'),
-('Camille', 'Roy', 'camille.client@example.com',
+('Élodie', 'Caron', 'camille.client@example.com',
  '$2y$10$Bl22e.GwcgUx2nVGJpen8u7RQ0t.MA1XGszLu2zYBAr9M.em6IOge',
  'client'),
-('Sam', 'Martin', 'sam.client@example.com',
+('Hugo', 'Pelletier', 'sam.client@example.com',
  '$2y$10$Bl22e.GwcgUx2nVGJpen8u7RQ0t.MA1XGszLu2zYBAr9M.em6IOge',
  'client');
  -- Établissements fictifs et adresses de démonstration.
@@ -33,7 +33,7 @@ VALUES
         AND province_id = (SELECT id FROM provinces WHERE code = 'QC')),
     'Le Cornet du Quartier',
     'Une crèmerie conviviale proposant des glaces artisanales et des sorbets aux fruits.',
-    '120, rue des Cornets',
+    '24, allée du Sorbet',
     NULL
 ),
 (
@@ -62,7 +62,7 @@ VALUES
             SELECT id FROM users WHERE email = 'alex.owner@example.com'
         )),
     5,
-    'Une glace onctueuse et un accueil chaleureux. Je reviendrai !'
+    'Le sorbet à la poire est devenu mon préféré. Une belle découverte après notre promenade !'
 ),
 (
     (SELECT id FROM users WHERE email = 'sam.client@example.com'),
@@ -71,7 +71,7 @@ VALUES
             SELECT id FROM users WHERE email = 'alex.owner@example.com'
         )),
     4,
-    'De bons sorbets aux fruits et des portions généreuses.'
+    'Nous avons partagé une coupe vanille et caramel. Le service était agréable, mais il y avait un peu d’attente.'
 );
 INSERT INTO favorites (user_id, shop_id) VALUES
 (
