@@ -186,3 +186,65 @@ button:focus-visible {
         padding-block: 2rem;
     }
 }
+.shop-detail {
+    margin-top: 2rem;
+}
+
+.shop-detail__rating {
+    font-weight: 700;
+}
+
+.shop-detail__info {
+    margin-top: 2rem;
+    padding: 1.5rem;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    overflow-wrap: anywhere;
+}
+
+.shop-gallery {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-top: 2rem;
+}
+
+.shop-gallery img {
+    width: 100%;
+    height: 16rem;
+    object-fit: cover;
+    border-radius: var(--radius);
+}
+
+.shop-reviews {
+    margin-top: 3rem;
+}
+
+.shop-review {
+    margin-bottom: 1rem;
+    padding: 1.5rem;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    overflow-wrap: anywhere;
+}
+
+.shop-review h3 {
+    margin-top: 0;
+}
+
+@media (max-width: 40rem) {
+    .shop-gallery {
+        grid-template-columns: 1fr;
+    }
+}
+.site-brand {
+    flex-shrink: 0;
+}
+
+.site-brand__tagline {
+    margin: 0.25rem 0 0;
+    color: var(--color-accent);
+    font-size: 0.875rem;
+}

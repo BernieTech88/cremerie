@@ -1,8 +1,13 @@
 <header class="site-header">
     <div class="site-header__inner">
-        <a class="site-logo" href="{{ base }}/">
-            Cône Fraise
-        </a>
+                <div class="site-brand">
+            <a class="site-logo" href="{{ base }}/">
+                Cône Fraise
+            </a>
+            <p class="site-brand__tagline">
+                Une adresse, une pause glacée
+            </p>
+        </div>
 
         <nav class="site-nav" aria-label="Navigation principale">
             <ul class="site-nav__list">

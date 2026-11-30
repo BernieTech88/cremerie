@@ -1,0 +1,32 @@
+<?php
+
+namespace App\Models;
+
+class Shop extends CRUD
+{
+    protected $table = 'shops';
+    protected $primaryKey = 'id';
+
+    public function findWithDetails(int $id): array|false
+    {
+        $sql = "
+            SELECT shops.*,
+                cities.name AS city_name,
+                provinces.name AS province_name,
+                (
+                    SELECT AVG(rating)
+                    FROM reviews
+                    WHERE shop_id = shops.id
+                ) AS average_rating
+            FROM shops
+            JOIN cities ON shops.city_id = cities.id
+            JOIN provinces ON cities.province_id = provinces.id
+            WHERE shops.id = :id
+        ";
+
+        $stmt = $this->prepare($sql);
+        $stmt->execute(['id' => $id]);
+
+        return $stmt->fetch();
+    }
+}
