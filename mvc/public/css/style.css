@@ -1,3 +1,34 @@
+@font-face {
+    font-family: "ABC Maxi Round";
+    src: url("../fonts/ABCMaxiRound-Regular-Trial.otf") format("opentype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "ABC Maxi Round";
+    src: url("../fonts/ABCMaxiRound-Bold-Trial.otf") format("opentype");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Gotham";
+    src: url("../fonts/GothamLight.otf") format("opentype");
+    font-weight: 300;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Gotham";
+    src: url("../fonts/GothamBold.otf") format("opentype");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
 :root {
     --color-background: #fff6ef;
     --color-surface: #ffffff;
@@ -21,6 +52,7 @@ body {
     color: var(--color-text);
     font-family: "Gotham", Arial, sans-serif;
     font-size: 1rem;
+    font-weight: 300;
     line-height: 1.6;
 }
 
