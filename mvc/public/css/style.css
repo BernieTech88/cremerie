@@ -280,3 +280,94 @@ button:focus-visible {
     color: var(--color-accent);
     font-size: 0.875rem;
 }
+body.home {
+    min-height: 100vh;
+    padding: 2rem 1rem;
+}
+
+.home-top {
+    max-width: var(--content-width);
+    margin-inline: auto;
+    padding-block: 3rem 2rem;
+    text-align: center;
+}
+
+.home-title {
+    font-size: 2.5rem;
+}
+
+.home-subtitle {
+    font-size: 1.25rem;
+}
+
+.home-bottom {
+    max-width: var(--content-width);
+    margin-inline: auto;
+}
+
+.home-menu {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem;
+}
+
+.home-menu .btn {
+    display: inline-block;
+    padding: 0.75rem 1.25rem;
+    border: 2px solid var(--color-text);
+    border-radius: var(--radius);
+    background-color: var(--color-accent);
+    color: var(--color-text);
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+}
+
+.home-menu .btn:hover {
+    background-color: var(--color-surface);
+}
+
+@media (max-width: 40rem) {
+    .home-title {
+        font-size: 2rem;
+    }
+
+    .home-menu {
+        flex-direction: column;
+    }
+}
+.shop-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    max-width: 40rem;
+    padding: 1.5rem;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+}
+
+.shop-form label {
+    font-weight: 700;
+}
+
+.shop-form input,
+.shop-form select,
+.shop-form textarea {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: 0.5rem;
+    background-color: var(--color-surface);
+    color: var(--color-text);
+}
+
+.shop-form textarea {
+    resize: vertical;
+}
+
+.shop-form .error {
+    margin: 0;
+    color: #a02030;
+}

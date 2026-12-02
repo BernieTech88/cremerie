@@ -1,6 +1,6 @@
 <header class="site-header">
     <div class="site-header__inner">
-                <div class="site-brand">
+        <div class="site-brand">
             <a class="site-logo" href="{{ base }}/">
                 Cône Fraise
             </a>
@@ -16,16 +16,39 @@
                         Accueil
                     </a>
                 </li>
-                <li>
-                    <a class="site-nav__link" href="{{ base }}/login">
-                        Se connecter
-                    </a>
-                </li>
-                <li>
-                    <a class="button button--primary" href="{{ base }}/register">
-                        Créer un compte
-                    </a>
-                </li>
+
+                {% if session.user_id %}
+                    <li>
+                        <a class="site-nav__link" href="{{ base }}/shops">
+                            Les crèmeries
+                        </a>
+                    </li>
+
+                    {% if session.role in ['owner', 'admin'] %}
+                        <li>
+                            <a class="site-nav__link" href="{{ base }}/shop/create">
+                                Ajouter une crèmerie
+                            </a>
+                        </li>
+                    {% endif %}
+
+                    <li>
+                        <a class="button button--primary" href="{{ base }}/logout">
+                            Déconnexion
+                        </a>
+                    </li>
+                {% else %}
+                    <li>
+                        <a class="site-nav__link" href="{{ base }}/login">
+                            Se connecter
+                        </a>
+                    </li>
+                    <li>
+                        <a class="button button--primary" href="{{ base }}/register">
+                            Créer un compte
+                        </a>
+                    </li>
+                {% endif %}
             </ul>
         </nav>
     </div>

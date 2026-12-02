@@ -14,6 +14,7 @@ class View {
         $twig = new Environment($loader);
         $twig->addGlobal('asset', ASSET);
         $twig->addGlobal('base', BASE);
+        $twig->addGlobal('session', $_SESSION ?? []);
 
          /*
          echo "<pre>";

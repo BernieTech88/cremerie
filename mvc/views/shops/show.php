@@ -1,6 +1,6 @@
 {% include 'layouts/header.php' with {'title': shop.name} %}
 
-<a href="{{ base }}/">← Toutes les crèmeries</a>
+<a href="{{ base }}/shops">← Toutes les crèmeries</a>
 
 <article class="shop-detail">
     <h1>{{ shop.name }}</h1>

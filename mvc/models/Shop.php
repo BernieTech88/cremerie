@@ -7,6 +7,17 @@ class Shop extends CRUD
     protected $table = 'shops';
     protected $primaryKey = 'id';
 
+    protected $fillable = [
+        'owner_id',
+        'city_id',
+        'name',
+        'description',
+        'address',
+        'postal_code',
+        'latitude',
+        'longitude'
+    ];
+
     public function findWithDetails(int $id): array|false
     {
         $sql = "
