@@ -8,6 +8,7 @@ class Shop extends CRUD
     protected $primaryKey = 'id';
 
     protected $fillable = [
+
         'owner_id',
         'city_id',
         'name',
@@ -17,6 +18,50 @@ class Shop extends CRUD
         'latitude',
         'longitude'
     ];
+        public function search(
+        string $search = '',
+        int $provinceId = 0,
+        int $cityId = 0,
+        string $sort = 'asc'
+    ): array {
+        $sql = "
+            SELECT shops.*,
+                cities.name AS city_name,
+                provinces.name AS province_name
+            FROM shops
+            JOIN cities ON shops.city_id = cities.id
+            JOIN provinces ON cities.province_id = provinces.id
+            WHERE 1 = 1
+        ";
+
+        $params = [];
+
+        if ($search !== '') {
+            $sql .= " AND shops.name LIKE :search";
+            $params['search'] = '%' . $search . '%';
+        }
+
+        if ($provinceId > 0) {
+            $sql .= " AND provinces.id = :province_id";
+            $params['province_id'] = $provinceId;
+        }
+
+        if ($cityId > 0) {
+            $sql .= " AND cities.id = :city_id";
+            $params['city_id'] = $cityId;
+        }
+
+        if ($sort === 'desc') {
+            $sql .= " ORDER BY shops.name DESC, shops.id DESC";
+        } else {
+            $sql .= " ORDER BY shops.name ASC, shops.id ASC";
+        }
+
+        $stmt = $this->prepare($sql);
+        $stmt->execute($params);
+
+        return $stmt->fetchAll();
+    }
 
     public function findWithDetails(int $id): array|false
     {

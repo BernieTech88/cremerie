@@ -8,16 +8,42 @@ use App\Models\ShopImage;
 use App\Models\Review;
 use App\Providers\View;
 use App\Providers\Validator;
+use App\Models\Province;
 
 class ShopController
 {
-    public function index()
+        public function index(array $data = [])
     {
+        $search = is_string($data['search'] ?? null)
+            ? trim($data['search'])
+            : '';
+
+        $provinceId = filter_var(
+            $data['province_id'] ?? 0,
+            FILTER_VALIDATE_INT,
+            ['options' => ['min_range' => 1]]
+        ) ?: 0;
+
+        $cityId = filter_var(
+            $data['city_id'] ?? 0,
+            FILTER_VALIDATE_INT,
+            ['options' => ['min_range' => 1]]
+        ) ?: 0;
+
+        $sort = ($data['sort'] ?? '') === 'desc' ? 'desc' : 'asc';
+
         $shop = new Shop();
-        $shops = $shop->select('name');
+        $province = new Province();
+        $city = new City();
 
         return View::render('shops/index', [
-            'shops' => $shops,
+            'shops' => $shop->search($search, $provinceId, $cityId, $sort),
+            'provinces' => $province->select('name'),
+            'cities' => $city->select('name'),
+            'search' => $search,
+            'province_id' => $provinceId,
+            'city_id' => $cityId,
+            'sort' => $sort,
             'role' => $_SESSION['role'] ?? null
         ]);
     }
