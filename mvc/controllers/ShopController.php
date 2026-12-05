@@ -9,6 +9,7 @@ use App\Models\Review;
 use App\Providers\View;
 use App\Providers\Validator;
 use App\Models\Province;
+use App\Models\Favorite;
 
 class ShopController
 {
@@ -47,6 +48,19 @@ class ShopController
             'role' => $_SESSION['role'] ?? null
         ]);
     }
+    public function favorites()
+{
+    if (!isset($_SESSION['user_id'])) {
+        return View::redirect('login');
+    }
+
+    $favorite = new Favorite();
+
+    return View::render('shops/favorites', [
+        'title' => 'Mes favoris',
+        'shops' => $favorite->getByUser((int) $_SESSION['user_id'])
+    ]);
+}
 
     public function create()
     {
