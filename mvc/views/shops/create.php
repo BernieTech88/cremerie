@@ -35,6 +35,22 @@
     {% if errors.address %}
         <p class="error">{{ errors.address }}</p>
     {% endif %}
+        <label for="shop-province">Province</label>
+    <select id="shop-province" name="province_id" required>
+        <option value="">Sélectionnez une province</option>
+
+        {% for province in provinces %}
+            <option
+                value="{{ province.id }}"
+                {% if shop.province_id|default('') == province.id %}selected{% endif %}
+            >
+                {{ province.name }}
+            </option>
+        {% endfor %}
+    </select>
+        {% if errors.province_id %}
+        <p class="error">{{ errors.province_id }}</p>
+    {% endif %}
 
     <label for="shop-city">Ville</label>
     <select id="shop-city" name="city_id" required>
@@ -52,6 +68,7 @@
     {% if errors.city_id %}
         <p class="error">{{ errors.city_id }}</p>
     {% endif %}
+    <p id="cities-status" role="status"></p>
 
     <label for="shop-postal-code">Code postal</label>
     <input
@@ -68,5 +85,5 @@
 
     <a href="{{ base }}/home">Retour à l’accueil</a>
 </form>
-
+<script src="{{ asset }}/js/cities.js" defer></script>
 {% include 'layouts/footer.php' %}

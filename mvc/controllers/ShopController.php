@@ -71,10 +71,12 @@ class ShopController
             return View::redirect('home');
         }
 
-        $city = new City();
+                $city = new City();
+        $province = new Province();
 
         return View::render('shops/create', [
-            'cities' => $city->select('name')
+            'cities' => $city->select('name'),
+            'provinces' => $province->select('name')
         ]);
     }
 
@@ -90,6 +92,8 @@ class ShopController
         ) {
             return View::redirect('login');
         }
+        $data['name'] = trim($data['name'] ?? '');
+        $data['address'] = trim($data['address'] ?? '');
 
         $validator = new Validator();
 
@@ -104,7 +108,36 @@ class ShopController
         $validator->field('city_id', $data['city_id'] ?? '')
             ->required();
 
-        if ($validator->isSuccess()) {
+                $provinceId = filter_var(
+            $data['province_id'] ?? null,
+            FILTER_VALIDATE_INT,
+            ['options' => ['min_range' => 1]]
+        );
+
+        $cityId = filter_var(
+            $data['city_id'] ?? null,
+            FILTER_VALIDATE_INT,
+            ['options' => ['min_range' => 1]]
+        );
+
+        $errors = $validator->getErrors() ?? [];
+        $city = new City();
+
+        if (!$provinceId) {
+            $errors['province_id'] =
+                'Veuillez sélectionner une province valide.';
+        }
+
+        if (
+            !$cityId
+            || !$provinceId
+            || !$city->belongsToProvince($cityId, $provinceId)
+        ) {
+            $errors['city_id'] =
+                'Veuillez sélectionner une ville de la province choisie.';
+        }
+
+        if (empty($errors)) {
             $shop = new Shop();
 
             $shop->insert([
@@ -122,11 +155,13 @@ class ShopController
         }
 
         $city = new City();
+        $province = new Province();
 
         return View::render('shops/create', [
-            'errors' => $validator->getErrors(),
+            'errors' => $errors,
             'shop' => $data,
-            'cities' => $city->select('name')
+            'cities' => $city->select('name'),
+            'provinces' => $province->select('name')
         ]);
     }
 
