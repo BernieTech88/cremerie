@@ -85,4 +85,40 @@ class Shop extends CRUD
 
         return $stmt->fetch();
     }
+        public function createWithImages(array $data, array $images): int
+    {
+        $this->beginTransaction();
+
+        try {
+            $shopId = $this->insert($data);
+
+            if ($shopId === false) {
+                throw new \RuntimeException(
+                    'Impossible de créer la crèmerie.'
+                );
+            }
+
+            $sql = "
+                INSERT INTO shop_images (shop_id, image_url, position)
+                VALUES (:shop_id, :image_url, :position)
+            ";
+
+            $stmt = $this->prepare($sql);
+
+            foreach ($images as $index => $imageUrl) {
+                $stmt->execute([
+                    'shop_id' => $shopId,
+                    'image_url' => $imageUrl,
+                    'position' => $index + 1
+                ]);
+            }
+
+            $this->commit();
+
+            return (int) $shopId;
+        } catch (\Throwable $error) {
+            $this->rollBack();
+            throw $error;
+        }
+    }
 }

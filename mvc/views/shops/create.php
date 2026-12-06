@@ -78,7 +78,59 @@
         value="{{ shop.postal_code|default('') }}"
         maxlength="20"
     >
+        <fieldset id="shop-images">
+        <legend>Photos de la crèmerie</legend>
 
+        <p>
+            Ajoutez jusqu’à trois photos par leur URL.
+            Les photos sont facultatives.
+        </p>
+
+        <div id="image-fields">
+            {% set imageUrls = shop.images|default(['']) %}
+
+            {% for imageUrl in imageUrls %}
+                <div class="image-field">
+                    <label for="shop-image-{{ loop.index }}">
+                        URL de la photo {{ loop.index }}
+                    </label>
+
+                    <input
+                        id="shop-image-{{ loop.index }}"
+                        type="url"
+                        name="images[]"
+                        value="{{ imageUrl }}"
+                        maxlength="255"
+                        placeholder="https://exemple.com/photo.jpg"
+                    >
+
+                    <p class="image-message" role="status"></p>
+
+                    <img
+                        class="image-preview"
+                        alt="Aperçu de la photo {{ loop.index }}"
+                        hidden
+                    >
+
+                    <button type="button" class="image-remove">
+                        Retirer cette photo
+                    </button>
+                </div>
+            {% endfor %}
+        </div>
+
+        <button
+            type="button"
+            id="add-image"
+            class="button button--primary"
+        >
+            Ajouter une photo
+        </button>
+
+        {% if errors.images %}
+            <p class="error">{{ errors.images }}</p>
+        {% endif %}
+    </fieldset>
     <button type="submit" class="button button--primary">
         Créer la crèmerie
     </button>
@@ -86,4 +138,5 @@
     <a href="{{ base }}/home">Retour à l’accueil</a>
 </form>
 <script src="{{ asset }}/js/cities.js" defer></script>
+<script src="{{ asset }}/js/images.js" defer></script>
 {% include 'layouts/footer.php' %}

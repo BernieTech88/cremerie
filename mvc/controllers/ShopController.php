@@ -136,11 +136,52 @@ class ShopController
             $errors['city_id'] =
                 'Veuillez sélectionner une ville de la province choisie.';
         }
+                $imageUrls = $data['images'] ?? [];
+        $images = [];
 
+        if (!is_array($imageUrls)) {
+            $errors['images'] = 'Le format des photos est invalide.';
+            $imageUrls = [];
+        }
+
+        if (count($imageUrls) > 3) {
+            $errors['images'] = 'Vous pouvez ajouter trois photos maximum.';
+        }
+
+        foreach (array_slice($imageUrls, 0, 3) as $imageUrl) {
+            if (!is_string($imageUrl)) {
+                $errors['images'] = 'Chaque URL doit être du texte.';
+                continue;
+            }
+
+            $imageUrl = trim($imageUrl);
+
+            if ($imageUrl === '') {
+                continue;
+            }
+
+            $scheme = strtolower(
+                parse_url($imageUrl, PHP_URL_SCHEME) ?? ''
+            );
+
+            if (
+                strlen($imageUrl) > 255
+                || !filter_var($imageUrl, FILTER_VALIDATE_URL)
+                || !in_array($scheme, ['http', 'https'], true)
+            ) {
+                $errors['images'] =
+                    'Chaque photo doit avoir une URL http ou https valide '
+                    . 'de 255 caractères maximum.';
+            }
+
+            $images[] = $imageUrl;
+        }
+
+        $data['images'] = $images ?: [''];
         if (empty($errors)) {
             $shop = new Shop();
 
-            $shop->insert([
+                $shop->createWithImages([
                 'owner_id' => $_SESSION['user_id'],
                 'city_id' => $data['city_id'],
                 'name' => $data['name'],
@@ -149,7 +190,7 @@ class ShopController
                 'postal_code' => $data['postal_code'] ?? '',
                 'latitude' => null,
                 'longitude' => null
-            ]);
+                ], $images);
 
             return View::redirect('shops');
         }
