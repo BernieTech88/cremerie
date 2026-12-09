@@ -249,10 +249,16 @@ class ShopController
         if ($_SESSION['role'] === 'owner' && $shopData['owner_id'] != $_SESSION['user_id']) {
             return View::redirect('shops');
         }
+                $province = new Province();
+        $currentCity = $city->selectId((int) $shopData['city_id']);
+        $shopData['province_id'] = $currentCity
+            ? $currentCity['province_id']
+            : '';
 
         return View::render('shops/edit', [
             'shop'   => $shopData,
             'cities' => $city->select('name'),
+            'provinces' => $province->select('name'),
             'images' => $imageModel->getByShop($id)
         ]);
     }
@@ -284,13 +290,44 @@ class ShopController
         if ($_SESSION['role'] === 'owner' && $shopData['owner_id'] != $_SESSION['user_id']) {
             return View::redirect('shops');
         }
+        $data['name'] = trim($data['name'] ?? '');
+        $data['address'] = trim($data['address'] ?? '');
 
         $validator = new Validator();
         $validator->field('name', $data['name'] ?? '')->required()->max(150);
         $validator->field('address', $data['address'] ?? '')->required()->max(255);
         $validator->field('city_id', $data['city_id'] ?? '')->required();
 
-        if ($validator->isSuccess()) {
+                $provinceId = filter_var(
+            $data['province_id'] ?? null,
+            FILTER_VALIDATE_INT,
+            ['options' => ['min_range' => 1]]
+        );
+
+        $cityId = filter_var(
+            $data['city_id'] ?? null,
+            FILTER_VALIDATE_INT,
+            ['options' => ['min_range' => 1]]
+        );
+
+        $errors = $validator->getErrors() ?? [];
+        $city = new City();
+
+        if (!$provinceId) {
+            $errors['province_id'] =
+                'Veuillez sélectionner une province valide.';
+        }
+
+        if (
+            !$cityId
+            || !$provinceId
+            || !$city->belongsToProvince($cityId, $provinceId)
+        ) {
+            $errors['city_id'] =
+                'Veuillez sélectionner une ville de la province choisie.';
+        }
+
+        if (empty($errors)) {
             $shop->update([
                 'city_id'     => $data['city_id'],
                 'name'        => $data['name'],
@@ -361,10 +398,11 @@ class ShopController
             return View::redirect('shop/show?id=' . $id);
         }
 
-        return View::render('shops/edit', [
-            'errors' => $validator->getErrors(),
-            'shop'   => array_merge($shopData, $data),
-            'cities' => (new City())->select('name'),
+            return View::render('shops/edit', [
+            'errors' => $errors,
+            'shop' => array_merge($shopData, $data),
+            'cities' => $city->select('name'),
+            'provinces' => (new Province())->select('name'),
             'images' => (new ShopImage())->getByShop($id)
         ]);
     }

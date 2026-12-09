@@ -38,6 +38,9 @@
         value="{{ shop.name }}"
         required
     >
+        {% if errors.name %}
+        <p class="error">{{ errors.name }}</p>
+    {% endif %}
 
     {#
         Description de la crèmerie.
@@ -84,30 +87,41 @@
     {#
         Ville associée à la crèmerie.
     #}
-    <label for="city_id">
-        Ville
-    </label>
+        <label for="shop-province">Province</label>
+    <select id="shop-province" name="province_id" required>
+        <option value="">Sélectionnez une province</option>
 
-    <select
-        id="city_id"
-        name="city_id"
-        required
-    >
+        {% for province in provinces %}
+            <option
+                value="{{ province.id }}"
+                {% if shop.province_id|default('') == province.id %}selected{% endif %}
+            >
+                {{ province.name }}
+            </option>
+        {% endfor %}
+    </select>
+    {% if errors.province_id %}
+        <p class="error">{{ errors.province_id }}</p>
+    {% endif %}
+
+    <label for="shop-city">Ville</label>
+    <select id="shop-city" name="city_id" required>
+        <option value="">Sélectionnez une ville</option>
 
         {% for city in cities %}
-
             <option
                 value="{{ city.id }}"
-                {% if city.id == shop.city_id %}
-                    selected
-                {% endif %}
+                {% if shop.city_id == city.id %}selected{% endif %}
             >
                 {{ city.name }}
             </option>
-
         {% endfor %}
-
     </select>
+    {% if errors.city_id %}
+        <p class="error">{{ errors.city_id }}</p>
+    {% endif %}
+
+    <p id="cities-status" role="status"></p>
 
     {#
         Images déjà enregistrées.
@@ -189,5 +203,6 @@
     </button>
 
 </form>
+<script src="{{ asset }}/js/cities.js" defer></script>
 
 {% include 'layouts/footer.php' %}
