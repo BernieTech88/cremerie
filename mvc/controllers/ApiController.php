@@ -86,38 +86,91 @@ class ApiController
      * Ajoute un avis pour une crèmerie.
      * Version de ta branche (feature/client).
      */
-    public function addReview(array $data)
+        public function addReview(array $data = []): void
     {
-        if (!isset($_SESSION['user_id'])) {
-            return View::redirect('login');
+        header('Content-Type: application/json; charset=utf-8');
+
+        if (
+            !isset($_SESSION['user_id'])
+            || ($_SESSION['role'] ?? null) !== 'client'
+        ) {
+            http_response_code(403);
+            echo json_encode([
+                'error' => 'Veuillez vous connecter avec un compte client.'
+            ], JSON_UNESCAPED_UNICODE);
+            return;
         }
 
-        $validator = new Validator();
-
-        $validator->field(
-            'rating',
-            $data['rating'] ?? ''
-        )->required();
-
-        if ($validator->isSuccess()) {
-
-            $review = new Review();
-
-            $review->insert([
-                'user_id' => $_SESSION['user_id'],
-                'shop_id' => $data['shop_id'],
-                'rating' => $data['rating'],
-                'comment' => $data['comment'] ?? ''
-            ]);
-
-            return View::redirect(
-                '/shops/show?id=' . $data['shop_id']
-            );
-        }
-
-        return View::redirect(
-            '/shops/show?id=' . $data['shop_id']
+        $shopId = filter_var(
+            $data['shop_id'] ?? null,
+            FILTER_VALIDATE_INT,
+            ['options' => ['min_range' => 1]]
         );
+
+        $rating = filter_var(
+            $data['rating'] ?? null,
+            FILTER_VALIDATE_INT,
+            ['options' => ['min_range' => 1, 'max_range' => 5]]
+        );
+
+        $comment = is_string($data['comment'] ?? null)
+            ? trim($data['comment'])
+            : '';
+
+        if (!$shopId || !(new Shop())->selectId($shopId)) {
+            http_response_code(400);
+            echo json_encode([
+                'error' => 'Crèmerie introuvable.'
+            ], JSON_UNESCAPED_UNICODE);
+            return;
+        }
+
+        if (!$rating) {
+            http_response_code(422);
+            echo json_encode([
+                'error' => 'Veuillez choisir une note entre 1 et 5.'
+            ], JSON_UNESCAPED_UNICODE);
+            return;
+        }
+
+        $review = new Review();
+        $userId = (int) $_SESSION['user_id'];
+
+        if ($review->hasByUser($userId, $shopId)) {
+            http_response_code(409);
+            echo json_encode([
+                'error' => 'Vous avez déjà publié un avis pour cette crèmerie.'
+            ], JSON_UNESCAPED_UNICODE);
+            return;
+        }
+
+        try {
+            $review->insert([
+                'user_id' => $userId,
+                'shop_id' => $shopId,
+                'rating' => $rating,
+                'comment' => $comment
+            ]);
+        } catch (\PDOException $exception) {
+            if ((int) ($exception->errorInfo[1] ?? 0) !== 1062) {
+                throw $exception;
+            }
+
+            http_response_code(409);
+            echo json_encode([
+                'error' => 'Vous avez déjà publié un avis pour cette crèmerie.'
+            ], JSON_UNESCAPED_UNICODE);
+            return;
+        }
+
+        $reviews = $review->getByShop($shopId);
+        $total = array_sum(array_column($reviews, 'rating'));
+
+        echo json_encode([
+            'message' => 'Votre avis a été ajouté.',
+            'reviews' => $reviews,
+            'averageRating' => $total / count($reviews)
+        ], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
     }
 
     /**

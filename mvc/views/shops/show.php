@@ -193,6 +193,7 @@
             method="post"
             action="{{ base }}/api/review"
             class="review-form"
+            id="review-form"
         >
 
             <input
@@ -246,8 +247,11 @@
             </button>
 
         </form>
+        <p id="review-status" role="status"></p>
+        <script src="{{ asset }}/js/reviews.js" defer></script>
 
     {% endif %}
+        <div id="review-list">
 
     {% for review in reviews %}
 
@@ -288,7 +292,7 @@
         </p>
 
     {% endfor %}
-
+</div>
 </section>
 
 {% include 'layouts/footer.php' %}
