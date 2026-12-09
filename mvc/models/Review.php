@@ -2,26 +2,58 @@
 
 namespace App\Models;
 
+/**
+ * Modèle représentant les avis
+ * laissés par les clients.
+ */
 class Review extends CRUD
 {
+    /**
+     * Nom de la table associée.
+     */
     protected $table = 'reviews';
+
+    /**
+     * Clé primaire de la table.
+     */
     protected $primaryKey = 'id';
 
+    /**
+     * Champs autorisés lors
+     * des insertions et mises à jour.
+     */
+    protected $fillable = [
+        'user_id',
+        'shop_id',
+        'rating',
+        'comment'
+    ];
+
+    /**
+     * Retourne tous les avis
+     * d'une crèmerie.
+     */
     public function getByShop(int $shopId): array
     {
         $sql = "
-            SELECT reviews.rating,
+            SELECT
+                reviews.rating,
                 reviews.comment,
                 reviews.created_at,
                 users.first_name
             FROM reviews
-            JOIN users ON reviews.user_id = users.id
+            JOIN users
+                ON reviews.user_id = users.id
             WHERE reviews.shop_id = :shop_id
-            ORDER BY reviews.created_at DESC, reviews.id DESC
+            ORDER BY reviews.created_at DESC,
+                     reviews.id DESC
         ";
 
         $stmt = $this->prepare($sql);
-        $stmt->execute(['shop_id' => $shopId]);
+
+        $stmt->execute([
+            'shop_id' => $shopId
+        ]);
 
         return $stmt->fetchAll();
     }

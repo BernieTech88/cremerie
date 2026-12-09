@@ -40,4 +40,29 @@ class Shop extends CRUD
 
         return $stmt->fetch();
     }
+
+    /**
+ * Retourne les crèmeries
+ * appartenant à un propriétaire.
+ */
+public function getByOwner(
+    int $ownerId
+): array {
+
+    $sql = "
+        SELECT *
+        FROM shops
+        WHERE owner_id = :owner_id
+        ORDER BY name
+    ";
+
+    $stmt = $this->prepare($sql);
+
+    $stmt->execute([
+        'owner_id' => $ownerId
+    ]);
+
+    return $stmt->fetchAll();
+}
+
 }

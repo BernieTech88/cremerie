@@ -11,6 +11,7 @@
 
         <nav class="site-nav" aria-label="Navigation principale">
             <ul class="site-nav__list">
+
                 <li>
                     <a class="site-nav__link" href="{{ base }}/">
                         Accueil
@@ -18,6 +19,7 @@
                 </li>
 
                 {% if session.user_id %}
+
                     <li>
                         <a class="site-nav__link" href="{{ base }}/shops">
                             Les crèmeries
@@ -25,11 +27,24 @@
                     </li>
 
                     {% if session.role in ['owner', 'admin'] %}
+
                         <li>
                             <a class="site-nav__link" href="{{ base }}/shop/create">
                                 Ajouter une crèmerie
                             </a>
                         </li>
+
+                        <li>
+                            <a class="site-nav__link" href="{{ base }}/product/create">
+                                Ajouter un produit
+                            </a>
+                        </li>
+                         <li>
+    <a class="site-nav__link"
+       href="{{ base }}/owner/orders">
+        Commandes reçues
+    </a>
+</li>
                     {% endif %}
 
                     <li>
@@ -37,18 +52,23 @@
                             Déconnexion
                         </a>
                     </li>
+
                 {% else %}
+
                     <li>
                         <a class="site-nav__link" href="{{ base }}/login">
                             Se connecter
                         </a>
                     </li>
+
                     <li>
                         <a class="button button--primary" href="{{ base }}/register">
                             Créer un compte
                         </a>
                     </li>
+
                 {% endif %}
+
             </ul>
         </nav>
     </div>

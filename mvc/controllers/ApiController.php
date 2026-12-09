@@ -1,0 +1,143 @@
+<?php
+
+namespace App\Controllers;
+
+use App\Models\Review;
+use App\Providers\View;
+use App\Providers\Validator;
+use App\Models\Favorite;
+
+/**
+ * Contrôleur responsable
+ * des requêtes API.
+ */
+class ApiController
+{
+    /**
+     * Ajoute un avis pour une crèmerie.
+     */
+    public function addReview(array $data)
+    {
+        if (!isset($_SESSION['user_id'])) {
+            return View::redirect('login');
+        }
+
+        $validator = new Validator();
+
+        $validator->field(
+            'rating',
+            $data['rating'] ?? ''
+        )->required();
+
+        if ($validator->isSuccess()) {
+
+            $review = new Review();
+
+            $review->insert([
+                'user_id' => $_SESSION['user_id'],
+                'shop_id' => $data['shop_id'],
+                'rating' => $data['rating'],
+                'comment' => $data['comment'] ?? ''
+            ]);
+
+            return View::redirect(
+                '/shops/show?id=' . $data['shop_id']
+            );
+        }
+
+        return View::redirect(
+            '/shops/show?id=' . $data['shop_id']
+        );
+    }
+
+
+    /**
+ * Ajoute une crèmerie aux favoris
+ * du client connecté.
+ */
+public function ajoutFavoris(array $data)
+{
+    if (!isset($_SESSION['user_id'])) {
+        return View::redirect('login');
+    }
+
+    $shopId = filter_var(
+        $data['shop_id'] ?? null,
+        FILTER_VALIDATE_INT,
+        [
+            'options' => [
+                'min_range' => 1
+            ]
+        ]
+    );
+
+    if ($shopId === false) {
+        return View::redirect('shops');
+    }
+
+    $favorite = new Favorite();
+
+    /*
+     * Vérifie si le favori existe déjà.
+     */
+    if (
+        $favorite->isFavorite(
+            $_SESSION['user_id'],
+            $shopId
+        )
+    ) {
+        return View::redirect(
+            'shops/show?id=' . $shopId
+        );
+    }
+
+    /*
+     * Ajoute la crèmerie aux favoris.
+     */
+    $favorite->insert([
+        'user_id' => $_SESSION['user_id'],
+        'shop_id' => $shopId
+    ]);
+
+    return View::redirect(
+        'shops/show?id=' . $shopId
+    );
+}
+
+
+   /**
+ * Supprime une crèmerie des favoris
+ * du client connecté.
+ */
+public function supprimerFavoris(array $data)
+{
+    if (!isset($_SESSION['user_id'])) {
+        return View::redirect('login');
+    }
+
+    $shopId = filter_var(
+        $data['shop_id'] ?? null,
+        FILTER_VALIDATE_INT,
+        [
+            'options' => [
+                'min_range' => 1
+            ]
+        ]
+    );
+
+    if ($shopId === false) {
+        return View::redirect('shops');
+    }
+
+    $favorite = new Favorite();
+
+    $favorite->remove(
+        $_SESSION['user_id'],
+        $shopId
+    );
+
+    return View::redirect(
+        'shops/show?id=' . $shopId
+    );
+  }
+}

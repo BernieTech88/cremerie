@@ -196,8 +196,9 @@ class AuthController
      */
     public function logout()
     {
+        // detruit lrd variables de session
         session_unset();
-
+       //detruit la session
         session_destroy();
 
         return View::redirect('login');

@@ -2,8 +2,10 @@
 
 <h1>Ajouter une crèmerie</h1>
 
-<form method="post" action="{{ base }}/shop/create" class="shop-form">
-    <label for="shop-name">Nom de la crèmerie</label>
+<form method="post" action="{{ base }}/shop/create" enctype="multipart/form-data" class="shop-form" >
+
+
+<label for="shop-name">Nom de la crèmerie</label>
     <input
         id="shop-name"
         type="text"
@@ -62,6 +64,25 @@
         maxlength="20"
     >
 
+    {#
+    Images de la crèmerie.
+    Maximum : 3 images.
+#}
+<label for="images">
+    Images de la crèmerie
+</label>
+
+<input
+    type="file"
+    id="images"
+    name="images[]"
+    accept="image/*"
+    multiple
+>
+
+<small>
+    Vous pouvez sélectionner jusqu'à 3 images.
+</small>
     <button type="submit" class="button button--primary">
         Créer la crèmerie
     </button>

@@ -49,8 +49,21 @@ Route::get('/order/show', 'OrderController@show');
 // API
 Route::get('/api/search', 'ApiController@searchShops');
 Route::get('/api/cities', 'ApiController@citiesByProvince');
-Route::post('/api/favorite', 'ApiController@toggleFavorite');
+
+Route::post('/api/favorite', 'ApiController@ajoutFavoris');
+Route::post('/api/favorite/delete','ApiController@supprimerFavoris'
+);
+
 Route::post('/api/review', 'ApiController@addReview');
 Route::post('/api/upload-image', 'ApiController@uploadImage');
 
+
+Route::get(
+    '/owner/orders',
+    'OrderController@ownerOrders'
+);
+Route::post(
+    '/owner/orders/status',
+    'OrderController@updateStatus'
+);
 Route::dispatch();
