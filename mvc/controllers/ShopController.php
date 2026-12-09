@@ -326,6 +326,109 @@ class ShopController
             $errors['city_id'] =
                 'Veuillez sélectionner une ville de la province choisie.';
         }
+                $shopImage = new ShopImage();
+        $existingImages = $shopImage->getByShop((int) $id);
+        $allowedImageIds = array_map(
+            'intval',
+            array_column($existingImages, 'id')
+        );
+
+        $deleteIds = [];
+        $requestedDeletes = $data['delete_images'] ?? [];
+
+        if (!is_array($requestedDeletes)) {
+            $errors['images'] = 'Sélection de photos invalide.';
+        } else {
+            foreach ($requestedDeletes as $imageId) {
+                $imageId = filter_var(
+                    $imageId,
+                    FILTER_VALIDATE_INT,
+                    ['options' => ['min_range' => 1]]
+                );
+
+                if (
+                    !$imageId
+                    || !in_array($imageId, $allowedImageIds, true)
+                ) {
+                    $errors['images'] = 'Sélection de photos invalide.';
+                    continue;
+                }
+
+                $deleteIds[] = $imageId;
+            }
+        }
+
+        $deleteIds = array_values(array_unique($deleteIds));
+        $data['delete_images'] = $deleteIds;
+                $imageUrls = $data['image_urls'] ?? [];
+        $validUrls = [];
+
+        if (!is_array($imageUrls)) {
+            $errors['images'] = 'Format des photos invalide.';
+        } else {
+            if (count($imageUrls) > 3) {
+                $errors['images'] =
+                    'Vous pouvez ajouter trois photos maximum.';
+            }
+
+            foreach (array_slice($imageUrls, 0, 3) as $url) {
+                if (!is_string($url)) {
+                    $errors['images'] = 'URL de photo invalide.';
+                    continue;
+                }
+
+                $url = trim($url);
+
+                if ($url === '') {
+                    continue;
+                }
+
+                $scheme = strtolower(
+                    parse_url($url, PHP_URL_SCHEME) ?? ''
+                );
+
+                if (
+                    strlen($url) > 255
+                    || !filter_var($url, FILTER_VALIDATE_URL)
+                    || !in_array($scheme, ['http', 'https'], true)
+                ) {
+                    $errors['images'] =
+                        'Chaque photo doit avoir une URL http ou https valide de 255 caractères maximum.';
+                    continue;
+                }
+
+                $validUrls[] = $url;
+            }
+        }
+
+        $data['image_urls'] = $validUrls ?: [''];
+                $fileCount = 0;
+        $uploadErrors = $_FILES['images']['error'] ?? [];
+
+        if (!is_array($uploadErrors)) {
+            $errors['images'] = 'Format des fichiers invalide.';
+        } else {
+            foreach ($uploadErrors as $uploadError) {
+                if ($uploadError === UPLOAD_ERR_NO_FILE) {
+                    continue;
+                }
+
+                $fileCount++;
+
+                if ($uploadError !== UPLOAD_ERR_OK) {
+                    $errors['images'] =
+                        'Un fichier n’a pas pu être téléversé. Sélectionnez-le à nouveau.';
+                }
+            }
+        }
+
+        $remainingCount = count($existingImages) - count($deleteIds);
+        $totalCount = $remainingCount + count($validUrls) + $fileCount;
+
+        if ($totalCount > 3) {
+            $errors['images'] =
+                'Trois photos maximum au total. Retirez une photo avant d’en ajouter une autre.';
+        }
 
         if (empty($errors)) {
             $shop->update([
@@ -339,10 +442,8 @@ class ShopController
             $shopImage = new ShopImage();
 
             // 1. SUPPRESSION des images cochées
-            if (isset($data['delete_images']) && is_array($data['delete_images'])) {
-                foreach ($data['delete_images'] as $imageId) {
-                    $shopImage->delete((int)$imageId);
-                }
+                       foreach ($deleteIds as $imageId) {
+                $shopImage->delete($imageId);
             }
 
             // On recalcule le nombre d'images restantes

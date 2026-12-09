@@ -134,14 +134,26 @@
 
         <div class="shop-gallery">
 
-            {% for image in images %}
+                        {% for image in images %}
+                <div>
+                    <img
+                        src="{{ image.image_url }}"
+                        alt="Photo {{ loop.index }} de la crèmerie"
+                        loading="lazy"
+                    >
 
-                <img
-                    src="{{ image.image_url }}"
-                    alt="Image de la crèmerie"
-                    loading="lazy"
-                >
-
+                    <label>
+                        <input
+                            type="checkbox"
+                            name="delete_images[]"
+                            value="{{ image.id }}"
+                            {% if image.id in shop.delete_images|default([]) %}
+                                checked
+                            {% endif %}
+                        >
+                        Supprimer cette photo
+                    </label>
+                </div>
             {% endfor %}
 
         </div>
@@ -152,6 +164,59 @@
         Ajout ou remplacement d'images.
         Maximum : 3 images.
     #}
+        <fieldset id="shop-images">
+        <legend>Ajouter des photos par URL</legend>
+
+        <p>
+            Maximum de trois photos au total,
+            y compris les photos déjà enregistrées et les fichiers.
+        </p>
+
+        <div id="image-fields">
+            {% set imageUrls = shop.image_urls|default(['']) %}
+
+            {% for imageUrl in imageUrls %}
+                <div class="image-field">
+                    <label for="shop-image-url-{{ loop.index }}">
+                        URL de la photo {{ loop.index }}
+                    </label>
+
+                    <input
+                        id="shop-image-url-{{ loop.index }}"
+                        type="url"
+                        name="image_urls[]"
+                        value="{{ imageUrl }}"
+                        maxlength="255"
+                        placeholder="https://exemple.com/photo.jpg"
+                    >
+
+                    <p class="image-message" role="status"></p>
+
+                    <img
+                        class="image-preview"
+                        alt="Aperçu de la photo {{ loop.index }}"
+                        hidden
+                    >
+
+                    <button type="button" class="image-remove">
+                        Retirer cette photo
+                    </button>
+                </div>
+            {% endfor %}
+        </div>
+
+        <button
+            type="button"
+            id="add-image"
+            class="button button--primary"
+        >
+            Ajouter une autre photo par URL
+        </button>
+
+        {% if errors.images %}
+            <p class="error">{{ errors.images }}</p>
+        {% endif %}
+    </fieldset>
     <label for="images">
         Ajouter des images
     </label>
@@ -204,5 +269,6 @@
 
 </form>
 <script src="{{ asset }}/js/cities.js" defer></script>
+<script src="{{ asset }}/js/images.js" defer></script>
 
 {% include 'layouts/footer.php' %}
