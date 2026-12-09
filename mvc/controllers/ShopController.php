@@ -4,13 +4,13 @@ namespace App\Controllers;
 
 use App\Models\Shop;
 use App\Models\City;
+use App\Models\Province;
 use App\Models\ShopImage;
 use App\Models\Review;
-use App\Providers\View;
-use App\Providers\Validator;
-<<<<<<< HEAD
 use App\Models\Favorite;
 use App\Models\Product;
+use App\Providers\View;
+use App\Providers\Validator;
 
 class ShopController
 {
@@ -18,15 +18,7 @@ class ShopController
      * GET /shops
      * Affiche la liste de toutes les crèmeries (pour tous).
      */
-    public function index()
-=======
-use App\Models\Province;
-use App\Models\Favorite;
-
-class ShopController
-{
-        public function index(array $data = [])
->>>>>>> origin/feature/sprint-2-tests
+    public function index(array $data = [])
     {
         $search = is_string($data['search'] ?? null)
             ? trim($data['search'])
@@ -61,24 +53,9 @@ class ShopController
             'role' => $_SESSION['role'] ?? null
         ]);
     }
-    public function favorites()
-{
-    if (!isset($_SESSION['user_id'])) {
-        return View::redirect('login');
-    }
-
-    $favorite = new Favorite();
-
-    return View::render('shops/favorites', [
-        'title' => 'Mes favoris',
-        'shops' => $favorite->getByUser((int) $_SESSION['user_id'])
-    ]);
-}
 
     /**
      * GET /shops/owned
-     * Affiche les crèmeries du propriétaire connecté,
-     * ou TOUTES les crèmeries si c'est un administrateur.
      */
     public function owned()
     {
@@ -88,7 +65,6 @@ class ShopController
 
         $shop = new Shop();
 
-        // L'admin voit tout, le propriétaire ne voit que les siennes
         if (($_SESSION['role'] ?? null) === 'admin') {
             $shops = $shop->select('name', 'ASC');
         } else {
@@ -112,7 +88,7 @@ class ShopController
             return View::redirect('home');
         }
 
-                $city = new City();
+        $city = new City();
         $province = new Province();
 
         return View::render('shops/create', [
@@ -132,6 +108,7 @@ class ShopController
         ) {
             return View::redirect('login');
         }
+
         $data['name'] = trim($data['name'] ?? '');
         $data['address'] = trim($data['address'] ?? '');
 
@@ -140,7 +117,7 @@ class ShopController
         $validator->field('address', $data['address'] ?? '')->required()->max(255);
         $validator->field('city_id', $data['city_id'] ?? '')->required();
 
-                $provinceId = filter_var(
+        $provinceId = filter_var(
             $data['province_id'] ?? null,
             FILTER_VALIDATE_INT,
             ['options' => ['min_range' => 1]]
@@ -154,91 +131,68 @@ class ShopController
 
         $errors = $validator->getErrors() ?? [];
         $city = new City();
+        $province = new Province();
 
         if (!$provinceId) {
-            $errors['province_id'] =
-                'Veuillez sélectionner une province valide.';
+            $errors['province_id'] = 'Veuillez sélectionner une province valide.';
         }
 
-        if (
-            !$cityId
-            || !$provinceId
-            || !$city->belongsToProvince($cityId, $provinceId)
-        ) {
-            $errors['city_id'] =
-                'Veuillez sélectionner une ville de la province choisie.';
-        }
-                $imageUrls = $data['images'] ?? [];
-        $images = [];
-
-        if (!is_array($imageUrls)) {
-            $errors['images'] = 'Le format des photos est invalide.';
-            $imageUrls = [];
+        if (!$cityId || !$provinceId || !$city->belongsToProvince($cityId, $provinceId)) {
+            $errors['city_id'] = 'Veuillez sélectionner une ville de la province choisie.';
         }
 
-        if (count($imageUrls) > 3) {
-            $errors['images'] = 'Vous pouvez ajouter trois photos maximum.';
-        }
-
-        foreach (array_slice($imageUrls, 0, 3) as $imageUrl) {
-            if (!is_string($imageUrl)) {
-                $errors['images'] = 'Chaque URL doit être du texte.';
-                continue;
+        // Nettoyage des URLs d'images (champ name="image_urls[]")
+        $imageUrls = $data['image_urls'] ?? [];
+        $validUrls = [];
+        if (is_array($imageUrls)) {
+            foreach (array_slice($imageUrls, 0, 3) as $url) {
+                if (!is_string($url) || trim($url) === '') continue;
+                $url = trim($url);
+                if (filter_var($url, FILTER_VALIDATE_URL)) {
+                    $validUrls[] = $url;
+                }
             }
-
-            $imageUrl = trim($imageUrl);
-
-            if ($imageUrl === '') {
-                continue;
-            }
-
-            $scheme = strtolower(
-                parse_url($imageUrl, PHP_URL_SCHEME) ?? ''
-            );
-
-            if (
-                strlen($imageUrl) > 255
-                || !filter_var($imageUrl, FILTER_VALIDATE_URL)
-                || !in_array($scheme, ['http', 'https'], true)
-            ) {
-                $errors['images'] =
-                    'Chaque photo doit avoir une URL http ou https valide '
-                    . 'de 255 caractères maximum.';
-            }
-
-            $images[] = $imageUrl;
         }
 
-        $data['images'] = $images ?: [''];
         if (empty($errors)) {
             $shop = new Shop();
 
-<<<<<<< HEAD
+            // 1. Création de la crèmerie SANS les images (pour gérer les positions proprement)
             $shopId = $shop->insert([
-=======
-                $shop->createWithImages([
->>>>>>> origin/feature/sprint-2-tests
-                'owner_id' => $_SESSION['user_id'],
-                'city_id' => $data['city_id'],
-                'name' => $data['name'],
+                'owner_id'    => $_SESSION['user_id'],
+                'city_id'     => $data['city_id'],
+                'name'        => $data['name'],
                 'description' => $data['description'] ?? '',
-                'address' => $data['address'],
+                'address'     => $data['address'],
                 'postal_code' => $data['postal_code'] ?? '',
-                'latitude' => null,
-                'longitude' => null
-                ], $images);
+                'latitude'    => null,
+                'longitude'   => null
+            ]);
 
-            // Gestion des images (max 3)
+            $shopImage = new ShopImage();
+            $position = 1;
+
+            // 2. Insertion des URLs
+            foreach ($validUrls as $url) {
+                if ($position > 3) break;
+                $shopImage->insert([
+                    'shop_id'   => $shopId,
+                    'image_url' => $url,
+                    'position'  => $position
+                ]);
+                $position++;
+            }
+
+            // 3. Upload des fichiers physiques
             if (isset($_FILES['images']) && !empty($_FILES['images']['name'][0])) {
-                $shopImage = new ShopImage();
-                $nombreImages = min(count($_FILES['images']['name']), 3);
                 $uploadDir = 'public/uploads/shops/';
-
                 if (!is_dir($uploadDir)) {
                     mkdir($uploadDir, 0777, true);
                 }
 
+                $nombreImages = min(count($_FILES['images']['name']), 3);
                 for ($i = 0; $i < $nombreImages; $i++) {
+                    if ($position > 3) break; // Limite de 3 images au total
                     if ($_FILES['images']['error'][$i] === UPLOAD_ERR_OK) {
                         $fileName = uniqid() . '_' . basename($_FILES['images']['name'][$i]);
                         $destination = $uploadDir . $fileName;
@@ -247,8 +201,9 @@ class ShopController
                             $shopImage->insert([
                                 'shop_id'   => $shopId,
                                 'image_url' => '/' . $destination,
-                                'position'  => $i + 1
+                                'position'  => $position
                             ]);
+                            $position++;
                         }
                     }
                 }
@@ -257,16 +212,10 @@ class ShopController
             return View::redirect('shop/show?id=' . $shopId);
         }
 
-        $city = new City();
-<<<<<<< HEAD
-=======
-        $province = new Province();
-
->>>>>>> origin/feature/sprint-2-tests
         return View::render('shops/create', [
-            'errors' => $errors,
-            'shop' => $data,
-            'cities' => $city->select('name'),
+            'errors'    => $errors,
+            'shop'      => $data,
+            'cities'    => $city->select('name'),
             'provinces' => $province->select('name')
         ]);
     }
@@ -297,13 +246,12 @@ class ShopController
             return View::redirect('shops');
         }
 
-        // SÉCURITÉ : Si c'est un propriétaire, il doit être le créateur
         if ($_SESSION['role'] === 'owner' && $shopData['owner_id'] != $_SESSION['user_id']) {
             return View::redirect('shops');
         }
 
         return View::render('shops/edit', [
-            'shop' => $shopData,
+            'shop'   => $shopData,
             'cities' => $city->select('name'),
             'images' => $imageModel->getByShop($id)
         ]);
@@ -333,7 +281,6 @@ class ShopController
             return View::redirect('shops');
         }
 
-        // SÉCURITÉ : Un propriétaire ne peut pas modifier la crèmerie d'un autre
         if ($_SESSION['role'] === 'owner' && $shopData['owner_id'] != $_SESSION['user_id']) {
             return View::redirect('shops');
         }
@@ -345,39 +292,67 @@ class ShopController
 
         if ($validator->isSuccess()) {
             $shop->update([
-                'city_id' => $data['city_id'],
-                'name' => $data['name'],
+                'city_id'     => $data['city_id'],
+                'name'        => $data['name'],
                 'description' => $data['description'] ?? '',
-                'address' => $data['address'],
+                'address'     => $data['address'],
                 'postal_code' => $data['postal_code'] ?? ''
             ], $id);
 
-            // Gestion des images
-            if (isset($_FILES['images']) && !empty($_FILES['images']['name'][0])) {
-                $shopImage = new ShopImage();
-                $nombreExistantes = $shopImage->countByShop((int)$id);
-                $placesDisponibles = 3 - $nombreExistantes;
+            $shopImage = new ShopImage();
 
-                if ($placesDisponibles > 0) {
-                    $nombreImages = min(count($_FILES['images']['name']), $placesDisponibles);
-                    $uploadDir = 'public/uploads/shops/';
+            // 1. SUPPRESSION des images cochées
+            if (isset($data['delete_images']) && is_array($data['delete_images'])) {
+                foreach ($data['delete_images'] as $imageId) {
+                    $shopImage->delete((int)$imageId);
+                }
+            }
 
-                    if (!is_dir($uploadDir)) {
-                        mkdir($uploadDir, 0777, true);
+            // On recalcule le nombre d'images restantes
+            $nombreExistantes = $shopImage->countByShop((int)$id);
+            $position = $nombreExistantes + 1;
+
+            // 2. AJOUT des nouvelles URLs
+            $imageUrls = $data['image_urls'] ?? [];
+            if (is_array($imageUrls)) {
+                foreach (array_slice($imageUrls, 0, 3) as $url) {
+                    if ($position > 3) break;
+                    if (!is_string($url) || trim($url) === '') continue;
+
+                    $url = trim($url);
+                    if (filter_var($url, FILTER_VALIDATE_URL)) {
+                        $shopImage->insert([
+                            'shop_id'   => $id,
+                            'image_url' => $url,
+                            'position'  => $position
+                        ]);
+                        $position++;
                     }
+                }
+            }
 
-                    for ($i = 0; $i < $nombreImages; $i++) {
-                        if ($_FILES['images']['error'][$i] === UPLOAD_ERR_OK) {
-                            $fileName = uniqid() . '_' . basename($_FILES['images']['name'][$i]);
-                            $destination = $uploadDir . $fileName;
+            // 3. AJOUT des nouveaux fichiers physiques
+            if (isset($_FILES['images']) && !empty($_FILES['images']['name'][0])) {
+                $uploadDir = 'public/uploads/shops/';
+                if (!is_dir($uploadDir)) {
+                    mkdir($uploadDir, 0777, true);
+                }
 
-                            if (move_uploaded_file($_FILES['images']['tmp_name'][$i], $destination)) {
-                                $shopImage->insert([
-                                    'shop_id'   => $id,
-                                    'image_url' => '/' . $destination,
-                                    'position'  => $nombreExistantes + $i + 1
-                                ]);
-                            }
+                $nombreImages = min(count($_FILES['images']['name']), 3);
+                for ($i = 0; $i < $nombreImages; $i++) {
+                    if ($position > 3) break; // Limite de 3 au total
+
+                    if ($_FILES['images']['error'][$i] === UPLOAD_ERR_OK) {
+                        $fileName = uniqid() . '_' . basename($_FILES['images']['name'][$i]);
+                        $destination = $uploadDir . $fileName;
+
+                        if (move_uploaded_file($_FILES['images']['tmp_name'][$i], $destination)) {
+                            $shopImage->insert([
+                                'shop_id'   => $id,
+                                'image_url' => '/' . $destination,
+                                'position'  => $position
+                            ]);
+                            $position++;
                         }
                     }
                 }
@@ -388,14 +363,14 @@ class ShopController
 
         return View::render('shops/edit', [
             'errors' => $validator->getErrors(),
-            'shop' => array_merge($shopData, $data),
+            'shop'   => array_merge($shopData, $data),
             'cities' => (new City())->select('name'),
             'images' => (new ShopImage())->getByShop($id)
         ]);
     }
 
     /**
-     * POST /shop/delete (ou GET selon ta route)
+     * POST /shop/delete
      */
     public function delete(array $data)
     {
@@ -418,7 +393,6 @@ class ShopController
             return View::redirect('shops');
         }
 
-        // ✅ SÉCURITÉ : Un propriétaire ne peut pas supprimer la crèmerie d'un autre
         if ($_SESSION['role'] === 'owner' && $shopData['owner_id'] != $_SESSION['user_id']) {
             return View::redirect('shops');
         }
@@ -456,10 +430,10 @@ class ShopController
         $images = array_slice($imageModel->getByShop($id), 0, 3);
 
         View::render('shops/show', [
-            'title' => $shop['name'],
-            'shop' => $shop,
-            'images' => $images,
-            'reviews' => $reviewModel->getByShop($id),
+            'title'    => $shop['name'],
+            'shop'     => $shop,
+            'images'   => $images,
+            'reviews'  => $reviewModel->getByShop($id),
             'products' => $productModel->getByShop($id)
         ]);
     }
@@ -469,15 +443,15 @@ class ShopController
      */
     public function favorites()
     {
-        if (!isset($_SESSION['user_id'])){
+        if (!isset($_SESSION['user_id'])) {
             return View::redirect('login');
         }
 
         $favorite = new Favorite();
-        $shops = $favorite->getByUser($_SESSION['user_id']);
 
         return View::render('shops/favorites', [
-            'shops' => $shops
+            'title' => 'Mes favoris',
+            'shops' => $favorite->getByUser((int) $_SESSION['user_id'])
         ]);
     }
 }

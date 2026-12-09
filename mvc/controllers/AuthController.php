@@ -23,7 +23,9 @@ class AuthController
      */
     public function login()
     {
-        return View::render('auth/login');
+        return View::render('auth/login', [
+            'extra_css' => ['auth.css']
+        ]);
     }
 
     /**
@@ -31,7 +33,9 @@ class AuthController
      */
     public function register()
     {
-        return View::render('auth/register');
+        return View::render('auth/register', [
+            'extra_css' => ['auth.css']
+        ]);
     }
 
     /**
@@ -45,10 +49,11 @@ class AuthController
 
         if (!in_array($role, ['client', 'owner'], true)) {
             return View::render('auth/register', [
+                'extra_css' => ['auth.css'],
                 'errors' => [
                     'role' => 'Veuillez choisir un type de compte autorisé.'
                 ],
-                'user' => $data
+                'old' => $data
             ]);
         }
 
@@ -82,8 +87,9 @@ class AuthController
             return View::render(
                 'auth/register',
                 [
+                    'extra_css' => ['auth.css'],
                     'errors' => $errors,
-                    'user' => $data
+                    'old' => $data
                 ]
             );
         }
@@ -100,8 +106,9 @@ class AuthController
                 return View::render(
                     'auth/register',
                     [
+                        'extra_css' => ['auth.css'],
                         'errors' => $errors,
-                        'user' => $data
+                        'old' => $data
                     ]
                 );
             }
@@ -129,8 +136,9 @@ class AuthController
         return View::render(
             'auth/register',
             [
+                'extra_css' => ['auth.css'],
                 'errors' => $errors,
-                'user' => $data
+                'old' => $data
             ]
         );
     }
@@ -172,6 +180,7 @@ class AuthController
             return View::render(
                 'auth/login',
                 [
+                    'extra_css' => ['auth.css'],
                     'errors' => $errors
                 ]
             );
@@ -183,6 +192,7 @@ class AuthController
         return View::render(
             'auth/login',
             [
+                'extra_css' => ['auth.css'],
                 'errors' => $errors
             ]
         );
@@ -198,7 +208,7 @@ class AuthController
         // Détruit la session
         session_destroy();
 
-        // Redirection vers la page d'accueil
-        return View::redirect('home');
+        // Redirection vers la page d'accueil (qui est maintenant la liste des crèmeries)
+        return View::redirect('');
     }
 }

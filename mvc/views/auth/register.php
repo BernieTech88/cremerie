@@ -123,7 +123,7 @@
         <a href="{{ base }}/login">Se connecter</a>
     </p>
 
-    <a href="{{ base }}/home">Retour à l’accueil</a>
+    <a href="{{ base }}/home">Retour à l accueil</a>
 </section>
 
 {% include 'layouts/footer.php' %}

@@ -38,7 +38,7 @@
 
 {% else %}
 
-    <p>Vous n’avez pas encore de crèmeries dans vos favoris.</p>
+    <p>Vous n avez pas encore de crèmeries dans vos favoris.</p>
 
 {% endif %}
 
@@ -48,8 +48,6 @@
     </a>
 </p>
 
-<p>
-    <a href="{{ base }}/home">Retour à l’accueil</a>
-</p>
+
 
 {% include 'layouts/footer.php' %}

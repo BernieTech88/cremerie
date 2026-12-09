@@ -1,0 +1,271 @@
+/* =========================================
+   Pages d'authentification — Cône Fraise
+   Login / Register
+   ========================================= */
+
+/* Conteneur principal de la page auth */
+.auth-page {
+    min-height: calc(100vh - 80px); /* ajuste selon la hauteur de ta nav */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 16px;
+    background:
+        radial-gradient(circle at 20% 20%, rgba(255, 182, 210, 0.25) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(255, 220, 180, 0.20) 0%, transparent 50%),
+        linear-gradient(135deg, #fff5f8 0%, #fde9f0 100%);
+}
+
+/* Carte du formulaire */
+.auth-card {
+    width: 100%;
+    max-width: 440px;
+    background: #ffffff;
+    border-radius: 18px;
+    box-shadow:
+        0 12px 40px rgba(214, 51, 108, 0.10),
+        0 4px 12px rgba(0, 0, 0, 0.04);
+    padding: 44px 38px 34px;
+    position: relative;
+    animation: auth-fade-in 0.4s ease-out;
+}
+
+@keyframes auth-fade-in {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Logo / marque */
+.auth-card__logo {
+    display: block;
+    text-align: center;
+    font-size: 1.7rem;
+    font-weight: 700;
+    color: #d6336c;
+    text-decoration: none;
+    margin: 0 0 6px;
+    letter-spacing: 0.5px;
+    transition: opacity 0.2s;
+}
+
+.auth-card__logo:hover {
+    opacity: 0.8;
+}
+
+/* Titres */
+.auth-card__title {
+    font-size: 1.55rem;
+    font-weight: 700;
+    color: #2d2d2d;
+    text-align: center;
+    margin: 0 0 6px;
+}
+
+.auth-card__subtitle {
+    font-size: 0.92rem;
+    color: #6b6b6b;
+    text-align: center;
+    margin: 0 0 30px;
+}
+
+/* ---------- Formulaire ---------- */
+
+.auth-form .form-group {
+    margin-bottom: 18px;
+}
+
+.auth-form label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #4a4a4a;
+    margin-bottom: 7px;
+}
+
+.auth-form input[type="email"],
+.auth-form input[type="password"],
+.auth-form input[type="text"] {
+    width: 100%;
+    padding: 13px 15px;
+    font-size: 0.95rem;
+    color: #2d2d2d;
+    background: #fafafa;
+    border: 1.5px solid #e5e5e5;
+    border-radius: 11px;
+    transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+    box-sizing: border-box;
+    font-family: inherit;
+}
+
+.auth-form input:focus {
+    outline: none;
+    background: #ffffff;
+    border-color: #d6336c;
+    box-shadow: 0 0 0 4px rgba(214, 51, 108, 0.12);
+}
+
+.auth-form input::placeholder {
+    color: #b0b0b0;
+}
+
+/* Champ mot de passe avec bouton œil */
+.auth-form .password-wrap {
+    position: relative;
+}
+
+.auth-form .password-wrap input {
+    padding-right: 48px;
+}
+
+.auth-form .toggle-password {
+    position: absolute;
+    top: 50%;
+    right: 10px;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 6px;
+    color: #8a8a8a;
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.2s, background 0.2s;
+}
+
+.auth-form .toggle-password:hover {
+    color: #d6336c;
+    background: rgba(214, 51, 108, 0.08);
+}
+
+/* Ligne "se souvenir / mot de passe oublié" */
+.auth-form__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 4px 0 24px;
+    font-size: 0.875rem;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.auth-form__checkbox {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #4a4a4a;
+    cursor: pointer;
+    user-select: none;
+}
+
+.auth-form__checkbox input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: #d6336c;
+    cursor: pointer;
+}
+
+.auth-form__link {
+    color: #d6336c;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.auth-form__link:hover {
+    text-decoration: underline;
+}
+
+/* Bouton principal */
+.auth-form .button {
+    width: 100%;
+    padding: 14px 16px;
+    font-size: 1rem;
+    font-weight: 600;
+    border-radius: 11px;
+    border: none;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.2s, background 0.2s;
+    font-family: inherit;
+}
+
+.auth-form .button--primary {
+    background: linear-gradient(135deg, #d6336c 0%, #b02454 100%);
+    color: #ffffff;
+    box-shadow: 0 4px 14px rgba(214, 51, 108, 0.30);
+}
+
+.auth-form .button--primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(214, 51, 108, 0.40);
+}
+
+.auth-form .button--primary:active {
+    transform: translateY(0);
+}
+
+/* Erreurs inline */
+.auth-form .form-error {
+    display: block;
+    margin-top: 6px;
+    font-size: 0.825rem;
+    color: #c0392b;
+}
+
+/* Alertes globales */
+.auth-form .alert {
+    padding: 11px 15px;
+    border-radius: 11px;
+    font-size: 0.875rem;
+    margin-bottom: 20px;
+    line-height: 1.4;
+}
+
+.auth-form .alert--error {
+    background: #fdecea;
+    color: #a5281b;
+    border: 1px solid #f5c6c0;
+}
+
+.auth-form .alert--success {
+    background: #e8f7ef;
+    color: #1e7e4a;
+    border: 1px solid #b7e4c7;
+}
+
+/* Pied de carte */
+.auth-card__footer {
+    text-align: center;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid #f0f0f0;
+    font-size: 0.875rem;
+    color: #6b6b6b;
+}
+
+.auth-card__footer a {
+    color: #d6336c;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.auth-card__footer a:hover {
+    text-decoration: underline;
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+    .auth-page {
+        padding: 24px 12px;
+    }
+    .auth-card {
+        padding: 30px 22px 26px;
+        border-radius: 14px;
+    }
+    .auth-card__title {
+        font-size: 1.3rem;
+    }
+    .auth-card__logo {
+        font-size: 1.5rem;
+    }
+}

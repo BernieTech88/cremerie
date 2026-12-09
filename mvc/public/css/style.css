@@ -371,10 +371,6 @@ body.home {
     margin: 0;
     color: #a02030;
 }
-<<<<<<< HEAD
-
-
-
 .review-form div {
     width: 100%;
 }
@@ -384,8 +380,11 @@ body.home {
     width: 100%;
     min-height: 12rem;
     resize: vertical;
-=======
-/* Connexion et inscription */
+}
+
+/* =========================================
+   Connexion et inscription
+   ========================================= */
 .auth-card {
     width: 100%;
     max-width: 32rem;
@@ -458,7 +457,10 @@ body.home {
         padding: 1rem;
     }
 }
-/* Recherche des crèmeries */
+
+/* =========================================
+   Recherche des crèmeries
+   ========================================= */
 .shop-filters {
     display: flex;
     flex-wrap: wrap;
@@ -537,6 +539,10 @@ body.home {
         flex: 1 1 100%;
     }
 }
+
+/* =========================================
+   Images de crèmeries
+   ========================================= */
 #shop-images {
     min-width: 0;
     margin: 1rem 0;
@@ -586,5 +592,4 @@ body.home {
 #add-image:disabled {
     opacity: 0.5;
     cursor: not-allowed;
->>>>>>> origin/feature/sprint-2-tests
 }

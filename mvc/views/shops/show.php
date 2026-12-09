@@ -172,7 +172,7 @@
             type="submit"
             class="button button--primary"
         >
-            ❤️ Ajouter aux favoris
+             Ajouter aux favoris
         </button>
 
     </form>
@@ -280,7 +280,7 @@
     {% else %}
 
         <p>
-            Cette crèmerie n’a pas encore reçu d’avis.
+            Cette crèmerie n a pas encore reçu d avis.
         </p>
 
     {% endfor %}

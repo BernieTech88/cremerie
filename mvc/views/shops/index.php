@@ -110,7 +110,7 @@
     </p>
 {% endif %}
 
-<p><a href="{{ base }}/home">Retour à l’accueil</a></p>
+
 
 <script src="{{ asset }}/js/search.js" defer></script>
 

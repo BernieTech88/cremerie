@@ -5,6 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ title|default('Crèmerie') }} — Cône Fraise</title>
     <link rel="stylesheet" href="{{ asset }}/css/style.css">
+
+    {% if extra_css is defined and extra_css %}
+        {% for css in extra_css %}
+            <link rel="stylesheet" href="{{ asset }}/css/{{ css }}">
+        {% endfor %}
+    {% endif %}
 </head>
 <body>
     <a class="skip-link" href="#main-content">Aller au contenu principal</a>

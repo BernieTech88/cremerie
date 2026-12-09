@@ -1,21 +1,90 @@
-<<<<<<< HEAD
 <?php
 
 namespace App\Controllers;
 
 use App\Models\Review;
+use App\Models\Favorite;
+use App\Models\Shop;
+use App\Models\City;
 use App\Providers\View;
 use App\Providers\Validator;
-use App\Models\Favorite;
 
 /**
- * Contrôleur responsable
- * des requêtes API.
+ * Contrôleur responsable des requêtes API
+ * (AJAX, Favoris, Avis et Recherche).
  */
 class ApiController
 {
     /**
+     * Recherche des crèmeries (AJAX).
+     * Version du collègue (sprint-2-tests).
+     */
+    public function searchShops(array $data = []): void
+    {
+        header('Content-Type: application/json; charset=utf-8');
+
+        $search = is_string($data['search'] ?? null)
+            ? trim($data['search'])
+            : '';
+
+        $provinceId = filter_var(
+            $data['province_id'] ?? 0,
+            FILTER_VALIDATE_INT,
+            ['options' => ['min_range' => 1]]
+        ) ?: 0;
+
+        $cityId = filter_var(
+            $data['city_id'] ?? 0,
+            FILTER_VALIDATE_INT,
+            ['options' => ['min_range' => 1]]
+        ) ?: 0;
+
+        $sort = ($data['sort'] ?? '') === 'desc' ? 'desc' : 'asc';
+
+        $shop = new Shop();
+        $shops = $shop->search($search, $provinceId, $cityId, $sort);
+
+        echo json_encode(
+            ['shops' => $shops],
+            JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR
+        );
+    }
+
+    /**
+     * Récupère les villes d'une province (AJAX).
+     * Version du collègue (sprint-2-tests).
+     */
+    public function citiesByProvince(array $data = []): void
+    {
+        header('Content-Type: application/json; charset=utf-8');
+
+        $provinceId = filter_var(
+            $data['province_id'] ?? null,
+            FILTER_VALIDATE_INT,
+            ['options' => ['min_range' => 1]]
+        );
+
+        if ($provinceId === false || $provinceId === null) {
+            http_response_code(400);
+
+            echo json_encode([
+                'error' => 'Veuillez sélectionner une province valide.'
+            ], JSON_UNESCAPED_UNICODE);
+
+            return;
+        }
+
+        $city = new City();
+
+        echo json_encode(
+            ['cities' => $city->getByProvince($provinceId)],
+            JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR
+        );
+    }
+
+    /**
      * Ajoute un avis pour une crèmerie.
+     * Version de ta branche (feature/client).
      */
     public function addReview(array $data)
     {
@@ -51,164 +120,88 @@ class ApiController
         );
     }
 
-
     /**
- * Ajoute une crèmerie aux favoris
- * du client connecté.
- */
-public function ajoutFavoris(array $data)
-{
-    if (!isset($_SESSION['user_id'])) {
-        return View::redirect('login');
-    }
-
-    $shopId = filter_var(
-        $data['shop_id'] ?? null,
-        FILTER_VALIDATE_INT,
-        [
-            'options' => [
-                'min_range' => 1
-            ]
-        ]
-    );
-
-    if ($shopId === false) {
-        return View::redirect('shops');
-    }
-
-    $favorite = new Favorite();
-
-    /*
-     * Vérifie si le favori existe déjà.
+     * Ajoute une crèmerie aux favoris du client connecté.
+     * Version de ta branche (feature/client).
      */
-    if (
-        $favorite->isFavorite(
-            $_SESSION['user_id'],
-            $shopId
-        )
-    ) {
+    public function ajoutFavoris(array $data)
+    {
+        if (!isset($_SESSION['user_id'])) {
+            return View::redirect('login');
+        }
+
+        $shopId = filter_var(
+            $data['shop_id'] ?? null,
+            FILTER_VALIDATE_INT,
+            [
+                'options' => [
+                    'min_range' => 1
+                ]
+            ]
+        );
+
+        if ($shopId === false) {
+            return View::redirect('shops');
+        }
+
+        $favorite = new Favorite();
+
+        // Vérifie si le favori existe déjà.
+        if (
+            $favorite->isFavorite(
+                $_SESSION['user_id'],
+                $shopId
+            )
+        ) {
+            return View::redirect(
+                'shops/show?id=' . $shopId
+            );
+        }
+
+        // Ajoute la crèmerie aux favoris.
+        $favorite->insert([
+            'user_id' => $_SESSION['user_id'],
+            'shop_id' => $shopId
+        ]);
+
         return View::redirect(
             'shops/show?id=' . $shopId
         );
     }
 
-    /*
-     * Ajoute la crèmerie aux favoris.
+    /**
+     * Supprime une crèmerie des favoris du client connecté.
+     * Version de ta branche (feature/client).
      */
-    $favorite->insert([
-        'user_id' => $_SESSION['user_id'],
-        'shop_id' => $shopId
-    ]);
-
-    return View::redirect(
-        'shops/show?id=' . $shopId
-    );
-}
-
-
-   /**
- * Supprime une crèmerie des favoris
- * du client connecté.
- */
-public function supprimerFavoris(array $data)
-{
-    if (!isset($_SESSION['user_id'])) {
-        return View::redirect('login');
-    }
-
-    $shopId = filter_var(
-        $data['shop_id'] ?? null,
-        FILTER_VALIDATE_INT,
-        [
-            'options' => [
-                'min_range' => 1
-            ]
-        ]
-    );
-
-    if ($shopId === false) {
-        return View::redirect('shops');
-    }
-
-    $favorite = new Favorite();
-
-    $favorite->remove(
-        $_SESSION['user_id'],
-        $shopId
-    );
-
-    return View::redirect(
-        'shops/show?id=' . $shopId
-    );
-  }
-}
-=======
-<?php
-
-namespace App\Controllers;
-
-use App\Models\Shop;
-
-use App\Models\City;
-
-class ApiController
-{
-    public function searchShops(array $data = []): void
+    public function supprimerFavoris(array $data)
     {
-        header('Content-Type: application/json; charset=utf-8');
-
-        $search = is_string($data['search'] ?? null)
-            ? trim($data['search'])
-            : '';
-
-        $provinceId = filter_var(
-            $data['province_id'] ?? 0,
-            FILTER_VALIDATE_INT,
-            ['options' => ['min_range' => 1]]
-        ) ?: 0;
-
-        $cityId = filter_var(
-            $data['city_id'] ?? 0,
-            FILTER_VALIDATE_INT,
-            ['options' => ['min_range' => 1]]
-        ) ?: 0;
-
-        $sort = ($data['sort'] ?? '') === 'desc' ? 'desc' : 'asc';
-
-        $shop = new Shop();
-        $shops = $shop->search($search, $provinceId, $cityId, $sort);
-
-        echo json_encode(
-            ['shops' => $shops],
-            JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR
-        );
-    }
-        public function citiesByProvince(array $data = []): void
-    {
-        header('Content-Type: application/json; charset=utf-8');
-
-        $provinceId = filter_var(
-            $data['province_id'] ?? null,
-            FILTER_VALIDATE_INT,
-            ['options' => ['min_range' => 1]]
-        );
-
-        if ($provinceId === false || $provinceId === null) {
-            http_response_code(400);
-
-            echo json_encode([
-                'error' => 'Veuillez sélectionner une province valide.'
-            ], JSON_UNESCAPED_UNICODE);
-
-            return;
+        if (!isset($_SESSION['user_id'])) {
+            return View::redirect('login');
         }
 
-        $city = new City();
+        $shopId = filter_var(
+            $data['shop_id'] ?? null,
+            FILTER_VALIDATE_INT,
+            [
+                'options' => [
+                    'min_range' => 1
+                ]
+            ]
+        );
 
-        echo json_encode(
-            ['cities' => $city->getByProvince($provinceId)],
-            JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR
+        if ($shopId === false) {
+            return View::redirect('shops');
+        }
+
+        $favorite = new Favorite();
+
+        $favorite->remove(
+            $_SESSION['user_id'],
+            $shopId
+        );
+
+        return View::redirect(
+            'shops/show?id=' . $shopId
         );
     }
 }
->>>>>>> origin/feature/sprint-2-tests

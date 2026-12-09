@@ -1,11 +1,9 @@
-<<<<<<< HEAD
 <?php
 
 namespace App\Models;
 
 /**
- * Modèle représentant
- * les favoris d'un client.
+ * Modèle représentant les favoris d'un client.
  */
 class Favorite extends CRUD
 {
@@ -15,11 +13,8 @@ class Favorite extends CRUD
     protected $table = 'favorites';
 
     /**
-     * La table possède une clé primaire
-     * composée (user_id, shop_id).
-     *
-     * Le CRUD exige une propriété
-     * primaryKey même si elle ne sera
+     * La table possède une clé primaire composée (user_id, shop_id).
+     * Le CRUD exige une propriété primaryKey même si elle ne sera
      * pas utilisée ici.
      */
     protected $primaryKey = 'user_id';
@@ -33,14 +28,10 @@ class Favorite extends CRUD
     ];
 
     /**
-     * Vérifie si une crèmerie
-     * est dans les favoris.
+     * Vérifie si une crèmerie est dans les favoris.
      */
-    public function isFavorite(
-        int $userId,
-        int $shopId
-    ): bool {
-
+    public function isFavorite(int $userId, int $shopId): bool
+    {
         $sql = "
             SELECT *
             FROM favorites
@@ -59,40 +50,8 @@ class Favorite extends CRUD
     }
 
     /**
-     * Retourne les favoris
-     * d'un utilisateur.
+     * Retourne les favoris d'un utilisateur (avec les infos de ville et province).
      */
-    public function getByUser(
-        int $userId
-    ): array {
-
-        $sql = "
-            SELECT
-                shops.*
-            FROM favorites
-            JOIN shops
-                ON favorites.shop_id = shops.id
-            WHERE favorites.user_id = :user_id
-            ORDER BY shops.name
-        ";
-
-        $stmt = $this->prepare($sql);
-
-        $stmt->execute([
-            'user_id' => $userId
-        ]);
-
-        return $stmt->fetchAll();
-    }
-=======
-<?php
-
-namespace App\Models;
-
-class Favorite extends CRUD
-{
-    protected $table = 'favorites';
-
     public function getByUser(int $userId): array
     {
         $sql = "
@@ -110,9 +69,9 @@ class Favorite extends CRUD
         ";
 
         $stmt = $this->prepare($sql);
+
         $stmt->execute(['user_id' => $userId]);
 
         return $stmt->fetchAll();
     }
->>>>>>> origin/feature/sprint-2-tests
 }

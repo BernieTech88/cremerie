@@ -83,14 +83,14 @@
         <legend>Photos de la crèmerie</legend>
 
         {# ==========================================
-           1. LES URLS (Travail de ton collègue)
+           1. ZONE DES URLS
            ========================================== #}
         <p>
-            Ajoutez jusqu’à trois photos par leur URL.
-            Les photos sont facultatives.
+            Ajoutez une photo par URL (facultatif). Vous pourrez en ajouter d'autres avec le bouton ci-dessous.
         </p>
 
         <div id="image-fields">
+            {# ✅ On initialise avec UN SEUL champ vide au lieu de 3 #}
             {% set imageUrls = shop.image_urls|default(['']) %}
 
             {% for imageUrl in imageUrls %}
@@ -99,7 +99,6 @@
                         URL de la photo {{ loop.index }}
                     </label>
 
-                    {# ✅ Changement : name="image_urls[]" pour ne pas écraser $_FILES #}
                     <input
                         id="shop-image-url-{{ loop.index }}"
                         type="url"
@@ -130,7 +129,7 @@
             class="button button--primary"
             style="margin-bottom: 2rem;"
         >
-            Ajouter une photo par URL
+            Ajouter une autre photo par URL
         </button>
 
         {% if errors.images %}
@@ -140,9 +139,9 @@
         <hr style="margin: 2rem 0;">
 
         {# ==========================================
-           2. L'UPLOAD DE FICHIERS (Ton travail)
+           2. L'UPLOAD DE FICHIERS
            ========================================== #}
-        <label for="images">Ou téléversez des fichiers</label>
+        <label for="images">Ou téléversez des fichiers depuis votre ordinateur</label>
         <input
             type="file"
             id="images"
@@ -158,7 +157,6 @@
         Créer la crèmerie
     </button>
 
-    <a href="{{ base }}/home">Retour à l’accueil</a>
 </form>
 
 <script src="{{ asset }}/js/cities.js" defer></script>

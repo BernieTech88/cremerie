@@ -8,7 +8,6 @@ class Shop extends CRUD
     protected $primaryKey = 'id';
 
     protected $fillable = [
-
         'owner_id',
         'city_id',
         'name',
@@ -18,7 +17,8 @@ class Shop extends CRUD
         'latitude',
         'longitude'
     ];
-        public function search(
+
+    public function search(
         string $search = '',
         int $provinceId = 0,
         int $cityId = 0,
@@ -85,34 +85,35 @@ class Shop extends CRUD
 
         return $stmt->fetch();
     }
-<<<<<<< HEAD
 
     /**
- * Retourne les crèmeries
- * appartenant à un propriétaire.
- */
-public function getByOwner(
-    int $ownerId
-): array {
+     * Retourne les crèmeries appartenant à un propriétaire.
+     * (Branche feature/client)
+     */
+    public function getByOwner(int $ownerId): array
+    {
+        $sql = "
+            SELECT *
+            FROM shops
+            WHERE owner_id = :owner_id
+            ORDER BY name
+        ";
 
-    $sql = "
-        SELECT *
-        FROM shops
-        WHERE owner_id = :owner_id
-        ORDER BY name
-    ";
+        $stmt = $this->prepare($sql);
 
-    $stmt = $this->prepare($sql);
+        $stmt->execute([
+            'owner_id' => $ownerId
+        ]);
 
-    $stmt->execute([
-        'owner_id' => $ownerId
-    ]);
+        return $stmt->fetchAll();
+    }
 
-    return $stmt->fetchAll();
-}
-
-=======
-        public function createWithImages(array $data, array $images): int
+    /**
+     * Crée une crèmerie + ses images dans une transaction.
+     * Retourne l'ID de la crèmerie créée.
+     * (Branche feature/sprint-2-tests)
+     */
+    public function createWithImages(array $data, array $images): int
     {
         $this->beginTransaction();
 
@@ -133,10 +134,16 @@ public function getByOwner(
             $stmt = $this->prepare($sql);
 
             foreach ($images as $index => $imageUrl) {
+                // On n'insère pas les URLs vides (cf. ShopController::store
+                // qui envoie [''] quand aucune URL n'est fournie)
+                if ($imageUrl === '') {
+                    continue;
+                }
+
                 $stmt->execute([
-                    'shop_id' => $shopId,
+                    'shop_id'   => $shopId,
                     'image_url' => $imageUrl,
-                    'position' => $index + 1
+                    'position'  => $index + 1
                 ]);
             }
 
@@ -148,5 +155,4 @@ public function getByOwner(
             throw $error;
         }
     }
->>>>>>> origin/feature/sprint-2-tests
 }

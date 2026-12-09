@@ -2,14 +2,14 @@
 
 <div class="container" style="padding: 2rem 1rem; display: flex; flex-direction: column; align-items: center;">
 
-    {# ✅ Titre centré #}
+    {#  Titre centré #}
     <h1 style="font-size: 2.5rem; margin-bottom: 2rem; color: #8c3b32;">
         Bienvenue {{ user.first_name }}
     </h1>
 
     {% if user %}
 
-        {# ✅ Le cadre avec une largeur fixe (max 600px) #}
+        {#  Le cadre avec une largeur fixe (max 600px) #}
         <article class="shop-review" style="width: 100%; max-width: 600px; text-align: left; margin-bottom: 2rem;">
             <h2>Mon Profil</h2>
             <p><strong>Nom complet :</strong> {{ user.first_name }} {{ user.last_name }}</p>
@@ -30,7 +30,7 @@
             {% endif %}
         </article>
 
-        {# ✅ Bouton centré, mais qui garde sa taille naturelle #}
+        {#  Bouton centré, mais qui garde sa taille naturelle #}
         <div>
             <a href="{{ base }}/account/edit" class="button button--primary" style="display: inline-block; padding: 1rem 2rem;">
                 Modifier mon profil

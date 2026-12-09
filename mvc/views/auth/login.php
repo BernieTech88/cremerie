@@ -8,7 +8,7 @@
 
     <form action="{{ base }}/login" method="post" class="auth-form" autocomplete="off">
 
-        {# 🛑 Astuce anti-cache navigateur : champs leurres cachés #}
+        {#  Astuce anti-cache navigateur : champs leurres cachés #}
         <input type="text" name="fake_email" style="display:none;">
         <input type="password" name="fake_password" style="display:none;">
 
@@ -70,7 +70,7 @@
         <a href="{{ base }}/register">Créer un compte</a>
     </p>
 
-    <a href="{{ base }}/home">Retour à l’accueil</a>
+    <a href="{{ base }}/home">Retour à l accueil</a>
 </section>
 
 {% include 'layouts/footer.php' %}
