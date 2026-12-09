@@ -27,7 +27,8 @@ class View {
     }
 
     static public function redirect(string $url){
-        header('location:'.BASE.'/'.$url);
+        header('Location:'.BASE.'/'.$url);
+        exit;
     }
 
 }

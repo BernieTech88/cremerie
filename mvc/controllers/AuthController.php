@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Models\User;
+use App\Models\CustomerProfile;
 use App\Providers\View;
 use App\Providers\Validator;
 
@@ -39,7 +40,8 @@ class AuthController
     public function store(array $data)
     {
         $validator = new Validator();
-                $role = $data['role'] ?? '';
+        $role = $data['role'] ?? '';
+        $errors = []; // ✅ Initialisation pour éviter les bugs
 
         if (!in_array($role, ['client', 'owner'], true)) {
             return View::render('auth/register', [
@@ -49,6 +51,7 @@ class AuthController
                 'user' => $data
             ]);
         }
+
         $validator->field('first_name', $data['first_name'])
             ->required()
             ->max(100);
@@ -71,11 +74,7 @@ class AuthController
             $data['password_confirm']
         )->required();
 
-        if (
-            $data['password']
-            !=
-            $data['password_confirm']
-        ) {
+        if ($data['password'] != $data['password_confirm']) {
 
             $errors['password_confirm'] =
                 'Les mots de passe ne correspondent pas.';
@@ -93,12 +92,7 @@ class AuthController
 
             $user = new User();
 
-            if (
-                $user->unique(
-                    'email',
-                    $data['email']
-                )
-            ) {
+            if ($user->unique('email', $data['email'])) {
 
                 $errors['email'] =
                     'Ce courriel est déjà utilisé.';
@@ -116,13 +110,16 @@ class AuthController
                 'first_name' => $data['first_name'],
                 'last_name' => $data['last_name'],
                 'email' => $data['email'],
-                'password_hash' => $user->hashPassword(
-                    $data['password']
-                ),
+                'password_hash' => $user->hashPassword($data['password']),
                 'role' => $role
             ];
 
-            $user->insert($insertData);
+            // ✅ 1. On insère l'utilisateur et on récupère son ID
+            $userId = $user->insert($insertData);
+
+            // ✅ 2. On crée le profil vide associé au client
+            $profile = new CustomerProfile();
+            $profile->insert(['user_id' => $userId]);
 
             return View::redirect('login');
         }
@@ -165,28 +162,28 @@ class AuthController
 
             if ($isConnected) {
 
-                return View::redirect('home');
+                // ✅ Redirection automatique vers le profil
+                return View::redirect('account');
             }
 
-            $errors['message'] =
-                'Courriel ou mot de passe invalide';
+            $errors['message'] = 'Courriel ou mot de passe invalide';
 
+            // ✅ SUPPRESSION de 'user' => $data pour vider les champs
             return View::render(
                 'auth/login',
                 [
-                    'errors' => $errors,
-                    'user' => $data
+                    'errors' => $errors
                 ]
             );
         }
 
         $errors = $validator->getErrors();
 
+        // ✅ SUPPRESSION de 'user' => $data pour vider les champs
         return View::render(
             'auth/login',
             [
-                'errors' => $errors,
-                'user' => $data
+                'errors' => $errors
             ]
         );
     }
@@ -196,11 +193,12 @@ class AuthController
      */
     public function logout()
     {
-        // detruit lrd variables de session
+        // Détruit les variables de session
         session_unset();
-       //detruit la session
+        // Détruit la session
         session_destroy();
 
-        return View::redirect('login');
+        // Redirection vers la page d'accueil
+        return View::redirect('home');
     }
 }

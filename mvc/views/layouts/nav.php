@@ -12,21 +12,41 @@
         <nav class="site-nav" aria-label="Navigation principale">
             <ul class="site-nav__list">
 
-                <li>
-                    <a class="site-nav__link" href="{{ base }}/">
-                        Accueil
-                    </a>
-                </li>
-
                 {% if session.user_id %}
 
-                    <li>
-                        <a class="site-nav__link" href="{{ base }}/shops">
-                            Les crèmeries
-                        </a>
-                    </li>
+                    {# ==========================================
+                       MENU SPÉCIFIQUE ADMINISTRATEUR
+                       ========================================== #}
+                    {% if session.role == 'admin' %}
 
-                    {% if session.role in ['owner', 'admin'] %}
+                        <li>
+                            <a class="site-nav__link" href="{{ base }}/shops/owned">
+                                Gérer les crèmeries
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="site-nav__link" href="{{ base }}/account">
+                                Mon compte
+                            </a>
+                        </li>
+
+                    {# ==========================================
+                       MENU SPÉCIFIQUE PROPRIÉTAIRE (OWNER)
+                       ========================================== #}
+                    {% elseif session.role == 'owner' %}
+
+                        <li>
+                            <a class="site-nav__link" href="{{ base }}/shops">
+                                Les crèmeries
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="site-nav__link" href="{{ base }}/shops/owned">
+                                Mes crèmeries
+                            </a>
+                        </li>
 
                         <li>
                             <a class="site-nav__link" href="{{ base }}/shop/create">
@@ -39,14 +59,51 @@
                                 Ajouter un produit
                             </a>
                         </li>
-                         <li>
-    <a class="site-nav__link"
-       href="{{ base }}/owner/orders">
-        Commandes reçues
-    </a>
-</li>
+
+                        <li>
+                            <a class="site-nav__link" href="{{ base }}/owner/orders">
+                                Commandes reçues
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="site-nav__link" href="{{ base }}/account">
+                                Mon compte
+                            </a>
+                        </li>
+
+                    {# ==========================================
+                       MENU SPÉCIFIQUE CLIENT
+                       ========================================== #}
+                    {% elseif session.role == 'client' %}
+
+                        <li>
+                            <a class="site-nav__link" href="{{ base }}/shops">
+                                Les crèmeries
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="site-nav__link" href="{{ base }}/account">
+                                Mon compte
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="site-nav__link" href="{{ base }}/account/orders">
+                                Mes commandes
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="site-nav__link" href="{{ base }}/shops/favorites">
+                                Mes favoris
+                            </a>
+                        </li>
+
                     {% endif %}
 
+                    {# Déconnexion (pour tout le monde) #}
                     <li>
                         <a class="button button--primary" href="{{ base }}/logout">
                             Déconnexion
@@ -54,6 +111,13 @@
                     </li>
 
                 {% else %}
+
+                    {# Visiteur non connecté #}
+                    <li>
+                        <a class="site-nav__link" href="{{ base }}/shops">
+                            Les crèmeries
+                        </a>
+                    </li>
 
                     <li>
                         <a class="site-nav__link" href="{{ base }}/login">

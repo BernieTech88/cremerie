@@ -28,7 +28,7 @@ namespace App\Models;
         'a@d8Mi2B+L$t'
     );
 
-    echo "Connexion réussie";
+    //echo "Connexion réussie";
 }
 catch (\PDOException $e) {
     die($e->getMessage());
