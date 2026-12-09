@@ -204,4 +204,50 @@ class ApiController
             'shops/show?id=' . $shopId
         );
     }
+        public function toggleFavorite(array $data = []): void
+    {
+        header('Content-Type: application/json; charset=utf-8');
+
+        if (!isset($_SESSION['user_id'])) {
+            http_response_code(401);
+            echo json_encode([
+                'error' => 'Veuillez vous connecter.'
+            ], JSON_UNESCAPED_UNICODE);
+            return;
+        }
+
+        $shopId = filter_var(
+            $data['shop_id'] ?? null,
+            FILTER_VALIDATE_INT,
+            ['options' => ['min_range' => 1]]
+        );
+
+        if (!$shopId || !(new Shop())->selectId($shopId)) {
+            http_response_code(400);
+            echo json_encode([
+                'error' => 'Crèmerie introuvable.'
+            ], JSON_UNESCAPED_UNICODE);
+            return;
+        }
+
+        $userId = (int) $_SESSION['user_id'];
+        $favorite = new Favorite();
+        $isFavorite = $favorite->isFavorite($userId, $shopId);
+
+        if ($isFavorite) {
+            $favorite->remove($userId, $shopId);
+        } else {
+            $favorite->insert([
+                'user_id' => $userId,
+                'shop_id' => $shopId
+            ]);
+        }
+
+        echo json_encode([
+            'isFavorite' => !$isFavorite,
+            'message' => $isFavorite
+                ? 'Crèmerie retirée des favoris.'
+                : 'Crèmerie ajoutée aux favoris.'
+        ], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+    }
 }

@@ -4,8 +4,6 @@ namespace App\Models;
  abstract class CRUD extends \PDO {
 
         final public function __construct(){
-
-        /*
         $configFile = __DIR__ . '/../config.local.php';
 
         if (!is_file($configFile)) {
@@ -20,19 +18,12 @@ namespace App\Models;
             . ';port=' . $config['port']
             . ';dbname=' . $config['database']
             . ';charset=utf8mb4';
-        */
-       try {
-    parent::__construct(
-        'mysql:host=localhost;dbname=cremerie_db;port=3306;charset=utf8',
-        'root',
-        'a@d8Mi2B+L$t'
-    );
 
-    //echo "Connexion réussie";
-}
-catch (\PDOException $e) {
-    die($e->getMessage());
-}
+        parent::__construct(
+            $dsn,
+            $config['username'],
+            $config['password']
+        );
 
         $this->setAttribute(
             \PDO::ATTR_ERRMODE,

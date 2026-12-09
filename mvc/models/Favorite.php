@@ -74,4 +74,17 @@ class Favorite extends CRUD
 
         return $stmt->fetchAll();
     }
+        public function remove(int $userId, int $shopId): bool
+    {
+        $stmt = $this->prepare("
+            DELETE FROM favorites
+            WHERE user_id = :user_id
+              AND shop_id = :shop_id
+        ");
+
+        return $stmt->execute([
+            'user_id' => $userId,
+            'shop_id' => $shopId
+        ]);
+    }
 }

@@ -428,13 +428,23 @@ class ShopController
         $productModel = new Product();
 
         $images = array_slice($imageModel->getByShop($id), 0, 3);
+                $isFavorite = false;
+
+        if (isset($_SESSION['user_id'])) {
+            $favorite = new Favorite();
+            $isFavorite = $favorite->isFavorite(
+                (int) $_SESSION['user_id'],
+                (int) $id
+            );
+        }
 
         View::render('shops/show', [
             'title'    => $shop['name'],
             'shop'     => $shop,
             'images'   => $images,
             'reviews'  => $reviewModel->getByShop($id),
-            'products' => $productModel->getByShop($id)
+            'products' => $productModel->getByShop($id),
+            'isFavorite' => $isFavorite
         ]);
     }
 

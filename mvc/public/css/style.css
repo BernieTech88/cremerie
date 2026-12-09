@@ -593,3 +593,6 @@ body.home {
     opacity: 0.5;
     cursor: not-allowed;
 }
+#favorite-form {
+    margin-top: 1.5rem;
+}
