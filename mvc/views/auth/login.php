@@ -1,74 +1,76 @@
+{% include 'layouts/header.php' with {'title': 'Connexion'} %}
 
-<!DOCTYPE html>
-<html lang="fr">
+<section class="auth-card" aria-labelledby="login-title">
+    <h1 id="login-title">Connexion</h1>
+    <p class="auth-card__intro">
+        Connectez-vous à votre compte Cône Fraise.
+    </p>
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Connexion</title>
-    <!-- ✅ Changement pour le style principal (cohérent avec l'accueil) -->
-    <link rel="stylesheet" href="{{ asset }}/css/style.css">
-</head>
+    <form action="{{ base }}/login" method="post" class="auth-form" autocomplete="off">
 
-<body>
-
-<div class="container" style="max-width: 500px; margin: 4rem auto;">
-
-    <form action="{{ base }}/login" method="post" class="shop-form">
-
-        <h2 style="text-align: center; margin-bottom: 2rem;">Connexion</h2>
+        {# 🛑 Astuce anti-cache navigateur : champs leurres cachés #}
+        <input type="text" name="fake_email" style="display:none;">
+        <input type="password" name="fake_password" style="display:none;">
 
         {% if errors.message %}
-            <div class="error" style="color: red; margin-bottom: 1rem; text-align: center;">
+            <p class="auth-error" role="alert">
                 {{ errors.message }}
-            </div>
+            </p>
         {% endif %}
 
-        <label>
-            Courriel
-            <!-- ✅ value="" pour forcer le champ à être vide -->
+        <div class="auth-form__field">
+            <label for="login-email">Courriel</label>
             <input
+                id="login-email"
                 type="email"
                 name="email"
                 value=""
+                autocomplete="new-password"
                 required
+                {% if errors.email %}
+                    aria-invalid="true"
+                    aria-describedby="login-email-error"
+                {% endif %}
             >
             {% if errors.email %}
-                <span class="error" style="color: red;">{{ errors.email }}</span>
+                <p id="login-email-error" class="auth-error">
+                    {{ errors.email }}
+                </p>
             {% endif %}
-        </label>
+        </div>
 
-        <label>
-            Mot de passe
+        <div class="auth-form__field">
+            <label for="login-password">Mot de passe</label>
             <input
+                id="login-password"
                 type="password"
                 name="password"
                 value=""
+                autocomplete="new-password"
                 required
+                {% if errors.password %}
+                    aria-invalid="true"
+                    aria-describedby="login-password-error"
+                {% endif %}
             >
             {% if errors.password %}
-                <span class="error" style="color: red;">{{ errors.password }}</span>
+                <p id="login-password-error" class="auth-error">
+                    {{ errors.password }}
+                </p>
             {% endif %}
-        </label>
+        </div>
 
-        <button
-            type="submit"
-            class="button button--primary"
-            style="width: 100%; margin-top: 1rem;"
-        >
+        <button type="submit" class="button button--primary">
             Se connecter
         </button>
-
     </form>
 
-    <div style="text-align: center; margin-top: 2rem;">
-        <a href="{{ base }}/home" class="button" style="text-decoration: none;">
-            Retour
-        </a>
-    </div>
+    <p class="auth-card__switch">
+        Pas encore de compte ?
+        <a href="{{ base }}/register">Créer un compte</a>
+    </p>
 
-</div>
+    <a href="{{ base }}/home">Retour à l’accueil</a>
+</section>
 
-</body>
-
-</html>
+{% include 'layouts/footer.php' %}

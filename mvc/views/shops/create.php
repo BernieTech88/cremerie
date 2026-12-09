@@ -2,10 +2,9 @@
 
 <h1>Ajouter une crèmerie</h1>
 
-<form method="post" action="{{ base }}/shop/create" enctype="multipart/form-data" class="shop-form" >
+<form method="post" action="{{ base }}/shop/create" enctype="multipart/form-data" class="shop-form">
 
-
-<label for="shop-name">Nom de la crèmerie</label>
+    <label for="shop-name">Nom de la crèmerie</label>
     <input
         id="shop-name"
         type="text"
@@ -38,10 +37,25 @@
         <p class="error">{{ errors.address }}</p>
     {% endif %}
 
+    <label for="shop-province">Province</label>
+    <select id="shop-province" name="province_id" required>
+        <option value="">Sélectionnez une province</option>
+        {% for province in provinces %}
+            <option
+                value="{{ province.id }}"
+                {% if shop.province_id|default('') == province.id %}selected{% endif %}
+            >
+                {{ province.name }}
+            </option>
+        {% endfor %}
+    </select>
+    {% if errors.province_id %}
+        <p class="error">{{ errors.province_id }}</p>
+    {% endif %}
+
     <label for="shop-city">Ville</label>
     <select id="shop-city" name="city_id" required>
         <option value="">Sélectionnez une ville</option>
-
         {% for city in cities %}
             <option
                 value="{{ city.id }}"
@@ -54,6 +68,7 @@
     {% if errors.city_id %}
         <p class="error">{{ errors.city_id }}</p>
     {% endif %}
+    <p id="cities-status" role="status"></p>
 
     <label for="shop-postal-code">Code postal</label>
     <input
@@ -64,30 +79,89 @@
         maxlength="20"
     >
 
-    {#
-    Images de la crèmerie.
-    Maximum : 3 images.
-#}
-<label for="images">
-    Images de la crèmerie
-</label>
+    <fieldset id="shop-images">
+        <legend>Photos de la crèmerie</legend>
 
-<input
-    type="file"
-    id="images"
-    name="images[]"
-    accept="image/*"
-    multiple
->
+        {# ==========================================
+           1. LES URLS (Travail de ton collègue)
+           ========================================== #}
+        <p>
+            Ajoutez jusqu’à trois photos par leur URL.
+            Les photos sont facultatives.
+        </p>
 
-<small>
-    Vous pouvez sélectionner jusqu'à 3 images.
-</small>
-    <button type="submit" class="button button--primary">
+        <div id="image-fields">
+            {% set imageUrls = shop.image_urls|default(['']) %}
+
+            {% for imageUrl in imageUrls %}
+                <div class="image-field">
+                    <label for="shop-image-url-{{ loop.index }}">
+                        URL de la photo {{ loop.index }}
+                    </label>
+
+                    {# ✅ Changement : name="image_urls[]" pour ne pas écraser $_FILES #}
+                    <input
+                        id="shop-image-url-{{ loop.index }}"
+                        type="url"
+                        name="image_urls[]"
+                        value="{{ imageUrl }}"
+                        maxlength="255"
+                        placeholder="https://exemple.com/photo.jpg"
+                    >
+
+                    <p class="image-message" role="status"></p>
+
+                    <img
+                        class="image-preview"
+                        alt="Aperçu de la photo {{ loop.index }}"
+                        hidden
+                    >
+
+                    <button type="button" class="image-remove">
+                        Retirer cette photo
+                    </button>
+                </div>
+            {% endfor %}
+        </div>
+
+        <button
+            type="button"
+            id="add-image"
+            class="button button--primary"
+            style="margin-bottom: 2rem;"
+        >
+            Ajouter une photo par URL
+        </button>
+
+        {% if errors.images %}
+            <p class="error">{{ errors.images }}</p>
+        {% endif %}
+
+        <hr style="margin: 2rem 0;">
+
+        {# ==========================================
+           2. L'UPLOAD DE FICHIERS (Ton travail)
+           ========================================== #}
+        <label for="images">Ou téléversez des fichiers</label>
+        <input
+            type="file"
+            id="images"
+            name="images[]"
+            accept="image/*"
+            multiple
+        >
+        <small>Vous pouvez sélectionner jusqu'à 3 images.</small>
+
+    </fieldset>
+
+    <button type="submit" class="button button--primary" style="margin-top: 2rem;">
         Créer la crèmerie
     </button>
 
     <a href="{{ base }}/home">Retour à l’accueil</a>
 </form>
+
+<script src="{{ asset }}/js/cities.js" defer></script>
+<script src="{{ asset }}/js/images.js" defer></script>
 
 {% include 'layouts/footer.php' %}

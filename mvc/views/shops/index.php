@@ -1,101 +1,117 @@
-<!DOCTYPE html>
-<html lang="fr">
+{% include 'layouts/header.php' with {'title': 'Annuaire des crèmeries'} %}
 
-<head>
+<h1>Annuaire des crèmeries</h1>
 
-    <meta charset="UTF-8">
-
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
-
-    <title>Annuaire des crèmeries</title>
-
-    <link
-        rel="stylesheet"
-        href="{{ asset }}/css/style-global.css"
-    >
-
-</head>
-
-<body>
-
-    <h1>Annuaire des crèmeries</h1>
-
-    <div class="container">
-
-        {# Tableau des crèmeries #}
-        <table>
-
-            <thead>
-
-                <tr>
-                    <th>ID</th>
-                    <th>Nom</th>
-                    <th>Adresse</th>
-                    <th>Code postal</th>
-                    <th>Détails</th>
-                </tr>
-
-            </thead>
-
-            <tbody>
-
-                {# Liste des crèmeries #}
-                {% for shop in shops %}
-
-                <tr>
-
-                    <td>{{ shop.id }}</td>
-
-                    <td>{{ shop.name }}</td>
-
-                    <td>{{ shop.address }}</td>
-
-                    <td>{{ shop.postal_code }}</td>
-
-                    <td>
-
-                        <a
-                            href="{{ base }}/shop/show?id={{ shop.id }}"
-                            class="btn-blue"
-                        >
-                            Voir
-                        </a>
-
-                    </td>
-
-                </tr>
-
-                {% endfor %}
-
-            </tbody>
-
-        </table>
-
-        {# Réservé aux propriétaires et administrateurs #}
-        {% if role == 'owner' or role == 'admin' %}
-
-            <a
-                href="{{ base }}/shop/create"
-                class="btn btn-green"
-            >
-                Ajouter une crèmerie
-            </a>
-
-        {% endif %}
-
-        <a
-            href="{{ base }}/home"
-            class="btn btn-back"
-            style="margin-left:10px;"
+<form action="{{ base }}/shops" method="get" class="shop-filters" id="shop-filters">
+    <div>
+        <label for="search">Nom de la crèmerie</label>
+        <input
+            id="search"
+            type="search"
+            name="search"
+            value="{{ search }}"
         >
-            Retour à l'accueil
-        </a>
-
     </div>
 
-</body>
+    <div>
+        <label for="province">Province</label>
+        <select id="province" name="province_id">
+            <option value="">Toutes les provinces</option>
+            {% for province in provinces %}
+                <option
+                    value="{{ province.id }}"
+                    {% if province_id == province.id %}selected{% endif %}
+                >
+                    {{ province.name }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
 
-</html>
+    <div>
+        <label for="city">Ville</label>
+        <select id="city" name="city_id">
+            <option value="">Toutes les villes</option>
+            {% for city in cities %}
+                <option
+                    value="{{ city.id }}"
+                    data-province="{{ city.province_id }}"
+                    {% if city_id == city.id %}selected{% endif %}
+                >
+                    {{ city.name }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div>
+        <label for="sort">Ordre alphabétique</label>
+        <select id="sort" name="sort">
+            <option value="asc" {% if sort == 'asc' %}selected{% endif %}>
+                A à Z
+            </option>
+            <option value="desc" {% if sort == 'desc' %}selected{% endif %}>
+                Z à A
+            </option>
+        </select>
+    </div>
+
+    <button type="submit" class="button button--primary">
+        Rechercher
+    </button>
+
+    <a href="{{ base }}/shops">Réinitialiser</a>
+</form>
+
+<section id="shop-results" aria-label="Résultats de recherche">
+    <p role="status">{{ shops|length }} crèmerie(s) trouvée(s).</p>
+
+    <div class="shop-table">
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col">Nom</th>
+                    <th scope="col">Ville</th>
+                    <th scope="col">Province</th>
+                    <th scope="col">Adresse</th>
+                    <th scope="col">Détails</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for shop in shops %}
+                    <tr>
+                        <td>{{ shop.name }}</td>
+                        <td>{{ shop.city_name }}</td>
+                        <td>{{ shop.province_name }}</td>
+                        <td>{{ shop.address }}</td>
+                        <td>
+                            <a href="{{ base }}/shop/show?id={{ shop.id }}">
+                                Voir
+                            </a>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="5">
+                            Aucune crèmerie ne correspond à votre recherche.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+{% if role == 'owner' or role == 'admin' %}
+    <p>
+        <a href="{{ base }}/shop/create" class="button button--primary">
+            Ajouter une crèmerie
+        </a>
+    </p>
+{% endif %}
+
+<p><a href="{{ base }}/home">Retour à l’accueil</a></p>
+
+<script src="{{ asset }}/js/search.js" defer></script>
+
+{% include 'layouts/footer.php' %}

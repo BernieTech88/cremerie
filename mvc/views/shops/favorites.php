@@ -1,81 +1,55 @@
 {% include 'layouts/header.php' with {'title': 'Mes favoris'} %}
 
-{#
-    Page affichant les crèmeries
-    ajoutées aux favoris par le client.
-#}
+<h1>Mes favoris</h1>
 
-<h1>Mes crèmeries favorites</h1>
+{% if shops is not empty %}
 
-{#
-    Vérifie si le client possède
-    au moins un favori.
-#}
-{% if shops %}
+    <p>{{ shops|length }} crèmerie(s) dans vos favoris.</p>
 
-    <div class="shops-list">
+    <div class="shop-table">
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col">Nom</th>
+                    <th scope="col">Ville</th>
+                    <th scope="col">Province</th>
+                    <th scope="col">Adresse</th>
+                    <th scope="col">Détails</th>
+                </tr>
+            </thead>
 
-        {#
-            Parcourt l'ensemble
-            des crèmeries favorites.
-        #}
-        {% for shop in shops %}
-
-            <article class="shop-review">
-
-                {#
-                    Nom de la crèmerie.
-                #}
-                <h2>
-                    {{ shop.name }}
-                </h2>
-
-                {#
-                    Description de la crèmerie.
-                #}
-                {% if shop.description %}
-
-                    <p>
-                        {{ shop.description }}
-                    </p>
-
-                {% endif %}
-
-                {#
-                    Adresse de la crèmerie.
-                #}
-                <p>
-                    {{ shop.address }}
-                </p>
-
-                {#
-                    Lien vers la fiche complète
-                    de la crèmerie.
-                #}
-                <a
-                    href="{{ base }}/shops/show?id={{ shop.id }}"
-                    class="button button--primary"
-                >
-                    Voir la crèmerie
-                </a>
-
-            </article>
-
-        {% endfor %}
-
+            <tbody>
+                {% for shop in shops %}
+                    <tr>
+                        <td>{{ shop.name }}</td>
+                        <td>{{ shop.city_name }}</td>
+                        <td>{{ shop.province_name }}</td>
+                        <td>{{ shop.address }}</td>
+                        <td>
+                            <a href="{{ base }}/shop/show?id={{ shop.id }}">
+                                Voir
+                            </a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
     </div>
 
 {% else %}
 
-    {#
-        Message affiché lorsqu'aucune
-        crèmerie n'a été ajoutée
-        aux favoris.
-    #}
-    <p>
-        Vous n'avez aucune crèmerie dans vos favoris.
-    </p>
+    <p>Vous n’avez pas encore de crèmeries dans vos favoris.</p>
 
 {% endif %}
+
+<p>
+    <a href="{{ base }}/shops" class="button button--primary">
+        Voir les crèmeries
+    </a>
+</p>
+
+<p>
+    <a href="{{ base }}/home">Retour à l’accueil</a>
+</p>
 
 {% include 'layouts/footer.php' %}

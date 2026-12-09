@@ -1,109 +1,75 @@
-<!DOCTYPE html>
-<html lang="fr">
+{% include 'layouts/header.php' with {'title': 'Inscription'} %}
 
-<head>
+<section class="auth-card" aria-labelledby="register-title">
+    <h1 id="register-title">Inscription</h1>
+    <p class="auth-card__intro">
+        Créez votre compte Cône Fraise.
+    </p>
 
-    <meta charset="UTF-8">
-
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
-
-    <title>Inscription</title>
-
-    <link
-        rel="stylesheet"
-        href="{{ asset }}/css/style-global.css"
-    >
-
-</head>
-
-<body>
-
-<div class="container">
-
-    <form action="{{ base }}/register" method="post">
-
-        <h2>Inscription</h2>
-
+    <form action="{{ base }}/register" method="post" class="auth-form">
         {% if errors.message %}
-            <span class="error">
+            <p class="auth-error" role="alert">
                 {{ errors.message }}
-            </span>
+            </p>
         {% endif %}
 
-        <label>
-
-            Prénom
-
+        <div class="auth-form__field">
+            <label for="register-first-name">Prénom</label>
             <input
+                id="register-first-name"
                 type="text"
                 name="first_name"
                 value="{{ user.first_name|default('') }}"
+                autocomplete="given-name"
+                maxlength="100"
                 required
             >
-
             {% if errors.first_name %}
-                <span class="error">
-                    {{ errors.first_name }}
-                </span>
+                <p class="auth-error">{{ errors.first_name }}</p>
             {% endif %}
+        </div>
 
-        </label>
-
-        <label>
-
-            Nom
-
+        <div class="auth-form__field">
+            <label for="register-last-name">Nom</label>
             <input
+                id="register-last-name"
                 type="text"
                 name="last_name"
                 value="{{ user.last_name|default('') }}"
+                autocomplete="family-name"
+                maxlength="100"
                 required
             >
-
             {% if errors.last_name %}
-                <span class="error">
-                    {{ errors.last_name }}
-                </span>
+                <p class="auth-error">{{ errors.last_name }}</p>
             {% endif %}
+        </div>
 
-        </label>
-
-        <label>
-
-            Courriel
-
+        <div class="auth-form__field">
+            <label for="register-email">Courriel</label>
             <input
+                id="register-email"
                 type="email"
                 name="email"
                 value="{{ user.email|default('') }}"
+                autocomplete="email"
                 required
             >
-
             {% if errors.email %}
-                <span class="error">
-                    {{ errors.email }}
-                </span>
+                <p class="auth-error">{{ errors.email }}</p>
             {% endif %}
+        </div>
 
-        </label>
-
-        <label>
-
-            Type de compte
-
-            <select name="role" required>
-
+        <div class="auth-form__field">
+            <label for="register-role">Type de compte</label>
+            <select id="register-role" name="role" required>
                 <option value="client"
-                    {% if user.role|default('') == 'client' %}
+                    {% if user.role|default('client') == 'client' %}
                         selected
                     {% endif %}
                 >
                     Client
                 </option>
-
                 <option value="owner"
                     {% if user.role|default('') == 'owner' %}
                         selected
@@ -111,71 +77,53 @@
                 >
                     Propriétaire de crèmerie
                 </option>
-
             </select>
-
             {% if errors.role %}
-                <span class="error">
-                    {{ errors.role }}
-                </span>
+                <p class="auth-error">{{ errors.role }}</p>
             {% endif %}
+        </div>
 
-        </label>
-
-        <label>
-
-            Mot de passe
-
+        <div class="auth-form__field">
+            <label for="register-password">Mot de passe</label>
             <input
+                id="register-password"
                 type="password"
                 name="password"
+                autocomplete="new-password"
                 required
             >
-
             {% if errors.password %}
-                <span class="error">
-                    {{ errors.password }}
-                </span>
+                <p class="auth-error">{{ errors.password }}</p>
             {% endif %}
+        </div>
 
-        </label>
-
-        <label>
-
-            Confirmation du mot de passe
-
+        <div class="auth-form__field">
+            <label for="register-password-confirm">
+                Confirmation du mot de passe
+            </label>
             <input
+                id="register-password-confirm"
                 type="password"
                 name="password_confirm"
+                autocomplete="new-password"
                 required
             >
-
             {% if errors.password_confirm %}
-                <span class="error">
-                    {{ errors.password_confirm }}
-                </span>
+                <p class="auth-error">{{ errors.password_confirm }}</p>
             {% endif %}
+        </div>
 
-        </label>
-
-        <input
-            type="submit"
-            class="btn"
-            value="S'inscrire"
-        >
-
+        <button type="submit" class="button button--primary">
+            S’inscrire
+        </button>
     </form>
 
-    <a
-        href="{{ base }}/home"
-        class="btn"
-        style="margin-top:15px;"
-    >
-        Retour
-    </a>
+    <p class="auth-card__switch">
+        Déjà un compte ?
+        <a href="{{ base }}/login">Se connecter</a>
+    </p>
 
-</div>
+    <a href="{{ base }}/home">Retour à l’accueil</a>
+</section>
 
-</body>
-
-</html>
+{% include 'layouts/footer.php' %}
