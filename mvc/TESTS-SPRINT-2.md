@@ -10,8 +10,10 @@ Tests manuels réalisés en local les 5, 6 et 7 décembre 2026.
 - Affichage vérifié sur ordinateur et à une largeur mobile de 375 px.
 - Version du code testée jusqu’au commit 2b827b3.
 
-Les résultats ci-dessous concernent la version locale de Dmytro.
-Ils ne constituent pas une validation du déploiement WebDev.
+Les sections T11 à T16 présentent les tests locaux avant intégration.
+La section T18 distingue les tests locaux après intégration et les
+vérifications partielles sur WebDev. Le déploiement n’est pas
+entièrement validé.
 
 ## T11 — Recherche, filtres et tri
 
@@ -99,14 +101,65 @@ sur le serveur WebDev.
 - git diff --check : aucune erreur d’espacement restante.
 - Vérification des requêtes fetch de recherche dans Chrome DevTools.
 
+## T18 — Vérifications après intégration, le 9 décembre 2026
+
+Les sections précédentes décrivent les vérifications des 5, 6 et
+7 décembre, avant intégration. Les résultats suivants concernent
+la branche fix/sprint-2-local-config, jusqu’au commit bf05b20.
+
+### Vérifications locales
+
+| Vérification | Résultat observé | Statut |
+| --- | --- | --- |
+| Connexion à la base locale | Le chargement depuis config.local.php a été rétabli ; les données locales sont affichées. | Réussi |
+| Favoris après intégration | Correction de la méthode API manquante et du bouton initial ; ajout et retrait vérifiés, avec messages et persistance dans la liste personnelle. | Réussi |
+| Avis sans note | Le navigateur empêche l’envoi et demande une note. | Réussi |
+| Publication d’un avis | L’avis apparaît immédiatement, la moyenne est actualisée et la saisie est effacée. | Réussi |
+| Persistance de l’avis | Après actualisation, l’avis et la moyenne restent affichés. | Réussi |
+| Deuxième avis du même client | Un message indique qu’un avis existe déjà pour cette crèmerie. | Réussi |
+| Consultation des avis sans connexion | Les avis restent visibles et la forme de publication est masquée. | Réussi |
+| Création avec trois URL | Les trois photos sont enregistrées et affichées. | Réussi |
+| Province et ville en modification | Le changement vers Ontario efface Montréal et propose Ottawa ; Ottawa et Ontario sont enregistrés. | Réussi |
+| Nom composé d’espaces en modification | Après correction avec trim(), le serveur refuse le nom et affiche une erreur. | Réussi |
+| Retour après erreur de nom | Ontario, Ottawa et les photos existantes restent affichés. | Réussi |
+| Ajout d’une quatrième photo par URL | Le serveur refuse et conserve les données du formulaire. | Réussi |
+| Suppression d’une photo | Seule la photo cochée disparaît de la fiche. | Réussi |
+| Ajout par URL en modification | La nouvelle photo est enregistrée dans la place disponible. | Réussi |
+| Retrait et ajout dans le même envoi | Le remplacement est accepté ; trois photos restent affichées. | Réussi |
+| Remplacement par Choose Files | Le fichier WebP est enregistré ; son adresse contient /public/uploads/shops/. | Réussi |
+| Quatrième photo par Choose Files | Le serveur affiche le message de limite globale et conserve la forme. | Réussi |
+| Client ouvrant les formes de création et de modification | Redirection vers l’annuaire ; les formes du propriétaire ne sont pas accessibles. | Réussi |
+| Visiteur ouvrant la forme de modification | Redirection vers /home. | Réussi |
+| Suppression par le propriétaire | La crèmerie de test no 8 est supprimée ; les six autres restent dans la liste. | Réussi |
+
+La crèmerie « Test Intégration Sprint 2 » a servi aux vérifications
+de modification et de photos, puis a été supprimée.
+
+### Vérifications partielles sur WebDev
+
+| Vérification | Résultat observé | Statut |
+| --- | --- | --- |
+| Recherche « orange » | Seule cone orange est affichée. | Réussi |
+| Recherche sans résultat et réinitialisation | Le message d’absence de résultat apparaît ; la réinitialisation rétablit les trois crèmeries. | Réussi |
+| Tri Z à A | Les trois noms sont affichés dans l’ordre inverse. | Réussi |
+| Filtres province et ville | Ontario et Laval ne donnent aucun résultat ; Québec et Montréal affichent les trois crèmeries. | Réussi |
+| Fiche cone Fraise | Description et adresse affichées ; messages d’absence de photos, produits et avis. | Réussi |
+| Favoris sans connexion | Redirection vers la connexion. | Réussi |
+| Encodage de la connexion | Certains caractères accentués sont remplacés par « � ». | À corriger |
+| Accès à /shop/create | Chrome affiche « Dangerous site » ; avertissement non contourné. | Bloqué |
+
+Ces résultats ne constituent pas une validation complète de WebDev.
+Les corrections locales doivent être intégrées et déployées avant
+leur vérification sur le serveur.
+
 ## Vérifications restant à effectuer — T18
 
-- Parcours au clavier des autres formulaires après intégration.
-- Intégration avec T12 : ajout et retrait des favoris.
-- Intégration avec T14 : création, modification, suppression et droits d’accès.
-- Connexion de T15 et T16 au formulaire de modification de Bernard.
-- Intégration avec T17 : ajout d’avis, validation et autorisations.
-- Vérification des parcours principaux après fusion des branches.
-- Vérification du site déployé sur WebDev.
+- Vérifier les parcours mobile et clavier sur la version intégrée.
+- Vérifier les requêtes POST refusées pour un visiteur ou un rôle non autorisé.
+- Vérifier les restrictions entre deux propriétaires différents.
+- Vérifier en modification les URL invalides et les identifiants de photos étrangères envoyés directement au serveur.
+- Reprendre les validations des photos à la création sur la version intégrée.
+- Compléter la vérification des types de fichiers acceptés à l’envoi.
+- Vérifier les corrections déployées sur WebDev après résolution du signalement Chrome et du problème d’encodage.
 
-T18 reste en cours tant que ces vérifications ne sont pas terminées.
+T18 reste en cours. Les cas non exécutés ne sont pas considérés comme validés.
