@@ -41,6 +41,7 @@ Dans le client MySQL, importer les fichiers dans cet ordre :
 SOURCE db/cremerie.sql;
 SOURCE db/seed.sql;
 SOURCE db/seed-images.sql;
+SOURCE db/seed-locations.sql;
 ```
 
 Ces fichiers sont prévus pour une nouvelle installation.
@@ -74,7 +75,8 @@ Pour arrêter le serveur, appuyer sur Ctrl + C.
 
 Mot de passe des comptes fictifs : `DemoCremerie2026!`
 
-La connexion et l’inscription restent à vérifier après intégration.
+La connexion des comptes de démonstration a été vérifiée en local.
+Les limites des vérifications sont précisées dans les rapports de tests.
 
 ## Organisation
 
@@ -88,13 +90,31 @@ La connexion et l’inscription restent à vérifier après intégration.
 
 ## Vérifications
 
-Les résultats des tests locaux et les vérifications restantes
-sont présentés dans `TESTS-SPRINT-1.md`.
+Les résultats et les cas restant à vérifier sont documentés dans :
 
-## État actuel
+- `TESTS-SPRINT-1.md` : bilan du premier sprint.
+- `TESTS-SPRINT-2.md` : tests du deuxième sprint, corrections après
+  intégration et vérifications partielles sur WebDev.
 
-La fiche d’une crèmerie affiche les informations, jusqu’à trois photos,
-les avis et la moyenne des notes. Elle s’adapte aux petits écrans.
+## État actuel — Sprint 2
 
-L’intégration avec l’accueil et l’authentification, ainsi que les tests
-du produit hébergé, restent à terminer.
+La version locale comprend la recherche, les filtres et le tri,
+les fiches détaillées, la page personnelle des favoris et les
+interactions des favoris et des avis sans rechargement complet.
+
+Les formulaires de création et de modification proposent les villes
+selon la province. La modification permet l’ajout de photos par URL,
+leur aperçu, le retrait et le téléversement de fichiers.
+La limite globale de trois photos a été vérifiée en modification.
+
+Les routes `/` et `/home` affichent l’annuaire.
+Les menus proposent des liens adaptés au rôle.
+
+Version préparée depuis la branche `fix/sprint-2-local-config`.
+L’intégration et le déploiement des derniers correctifs sur WebDev
+restent à confirmer. T18 demeure en cours ; les contrôles non exécutés
+et les anomalies observées sont indiqués dans le rapport du Sprint 2.
+
+Les scripts SQL fournissent les données initiales. Les enregistrements
+créés pendant les tests locaux ne sont pas inclus dans ces scripts.
+Les URL contenant localhost doivent être adaptées pour l’hébergement.
