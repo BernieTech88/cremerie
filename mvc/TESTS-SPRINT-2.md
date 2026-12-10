@@ -139,6 +139,8 @@ la branche fix/sprint-2-local-config, jusqu’au commit bf05b20.
 | Vérification | Résultat observé | Statut |
 | --- | --- | --- |
 | Avis envoyé sans session | HTTP 403 et message demandant un compte client. | Réussi |
+| URL « bonjour » envoyée directement en modification | Le serveur renvoie le formulaire avec une erreur de format de l’URL. | Réussi |
+| ID d’une photo de la crèmerie no 1 envoyé pour modifier la crèmerie no 6 | Le serveur refuse avec « Sélection de photos invalide. ». | Réussi |
 | Favori envoyé sans session | HTTP 401 et message demandant une connexion. | Réussi |
 | Création, modification et suppression sans session | Les trois requêtes POST redirigent vers /login. | Réussi |
 | Création, modification et suppression sous Élodie | Les trois requêtes POST redirigent vers /login ; fetch affiche la réponse finale HTTP 200 de la page de connexion. | Réussi |
@@ -151,6 +153,7 @@ aux données de démonstration.
 
 La crèmerie « Test Intégration Sprint 2 » a servi aux vérifications
 de modification et de photos, puis a été supprimée.
+
 
 ### Vérifications partielles sur WebDev
 
@@ -174,7 +177,6 @@ leur vérification sur le serveur.
 - Compléter les vérifications mobile et clavier des autres formulaires sur la version intégrée ; le formulaire de modification des crèmeries a été vérifié.
 - Compléter les contrôles directs des autres API ; les requêtes de gestion des crèmeries sans session et sous un compte client, ainsi que les restrictions de publication d’avis, ont été vérifiées.
 - Vérifier les restrictions entre deux propriétaires différents.
-- Vérifier en modification les URL invalides et les identifiants de photos étrangères envoyés directement au serveur.
 - Reprendre les validations des photos à la création sur la version intégrée.
 - Compléter la vérification des types de fichiers acceptés à l’envoi.
 - Vérifier les corrections déployées sur WebDev après résolution du signalement Chrome et du problème d’encodage.
