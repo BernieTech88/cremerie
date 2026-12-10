@@ -131,6 +131,8 @@ la branche fix/sprint-2-local-config, jusqu’au commit bf05b20.
 | Client ouvrant les formes de création et de modification | Redirection vers l’annuaire ; les formes du propriétaire ne sont pas accessibles. | Réussi |
 | Visiteur ouvrant la forme de modification | Redirection vers /home. | Réussi |
 | Suppression par le propriétaire | La crèmerie de test no 8 est supprimée ; les six autres restent dans la liste. | Réussi |
+| Affichage mobile du formulaire de modification à 375 px | Les champs, photos et boutons restent dans la largeur du formulaire. | Réussi |
+| Navigation au clavier du formulaire de modification | Le focus noir est visible ; Tab atteint tous les champs et boutons, y compris le dernier ; Shift+Tab revient en arrière. | Réussi |
 
 La crèmerie « Test Intégration Sprint 2 » a servi aux vérifications
 de modification et de photos, puis a été supprimée.
@@ -154,7 +156,7 @@ leur vérification sur le serveur.
 
 ## Vérifications restant à effectuer — T18
 
-- Vérifier les parcours mobile et clavier sur la version intégrée.
+- Compléter les vérifications mobile et clavier des autres formulaires sur la version intégrée ; le formulaire de modification des crèmeries a été vérifié.
 - Vérifier les requêtes POST refusées pour un visiteur ou un rôle non autorisé.
 - Vérifier les restrictions entre deux propriétaires différents.
 - Vérifier en modification les URL invalides et les identifiants de photos étrangères envoyés directement au serveur.
