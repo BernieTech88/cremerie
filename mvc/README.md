@@ -9,7 +9,8 @@ Les dépendances PHP sont gérées avec Composer.
 
 ## Installation locale
 
-Exécuter les commandes depuis le dossier `mvc`.
+Exécuter les commandes depuis le dossier contenant composer.json et router.php
+(dossier mvc dans le dépôt, ou Cremerie-Sprint2 dans l’archive).
 
 ### 1. Installer les dépendances
 
