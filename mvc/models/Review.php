@@ -57,4 +57,21 @@ class Review extends CRUD
 
         return $stmt->fetchAll();
     }
+        public function hasByUser(int $userId, int $shopId): bool
+    {
+        $stmt = $this->prepare("
+            SELECT id
+            FROM reviews
+            WHERE user_id = :user_id
+              AND shop_id = :shop_id
+            LIMIT 1
+        ");
+
+        $stmt->execute([
+            'user_id' => $userId,
+            'shop_id' => $shopId
+        ]);
+
+        return $stmt->fetchColumn() !== false;
+    }
 }

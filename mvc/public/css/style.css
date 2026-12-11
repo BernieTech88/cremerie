@@ -593,3 +593,22 @@ body.home {
     opacity: 0.5;
     cursor: not-allowed;
 }
+#favorite-form {
+    margin-top: 1.5rem;
+}
+.review-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.review-form label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 700;
+}
+
+.review-form button {
+    align-self: flex-start;
+    margin-bottom: 1rem;
+}

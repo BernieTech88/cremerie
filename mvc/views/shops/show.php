@@ -157,11 +157,11 @@
 
 {% if session.user_id %}
 
-    <form
+        <form
+        id="favorite-form"
         method="post"
         action="{{ base }}/api/favorite"
     >
-
         <input
             type="hidden"
             name="shop_id"
@@ -171,11 +171,15 @@
         <button
             type="submit"
             class="button button--primary"
+            aria-pressed="{{ isFavorite ? 'true' : 'false' }}"
         >
-             Ajouter aux favoris
+            {{ isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris' }}
         </button>
 
+        <p id="favorite-status" role="status"></p>
     </form>
+
+    <script src="{{ asset }}/js/favorites.js" defer></script>
 
 {% endif %}
 
@@ -189,6 +193,7 @@
             method="post"
             action="{{ base }}/api/review"
             class="review-form"
+            id="review-form"
         >
 
             <input
@@ -242,8 +247,11 @@
             </button>
 
         </form>
+        <p id="review-status" role="status"></p>
+        <script src="{{ asset }}/js/reviews.js" defer></script>
 
     {% endif %}
+        <div id="review-list">
 
     {% for review in reviews %}
 
@@ -284,7 +292,7 @@
         </p>
 
     {% endfor %}
-
+</div>
 </section>
 
 {% include 'layouts/footer.php' %}

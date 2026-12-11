@@ -249,10 +249,16 @@ class ShopController
         if ($_SESSION['role'] === 'owner' && $shopData['owner_id'] != $_SESSION['user_id']) {
             return View::redirect('shops');
         }
+                $province = new Province();
+        $currentCity = $city->selectId((int) $shopData['city_id']);
+        $shopData['province_id'] = $currentCity
+            ? $currentCity['province_id']
+            : '';
 
         return View::render('shops/edit', [
             'shop'   => $shopData,
             'cities' => $city->select('name'),
+            'provinces' => $province->select('name'),
             'images' => $imageModel->getByShop($id)
         ]);
     }
@@ -284,13 +290,147 @@ class ShopController
         if ($_SESSION['role'] === 'owner' && $shopData['owner_id'] != $_SESSION['user_id']) {
             return View::redirect('shops');
         }
+        $data['name'] = trim($data['name'] ?? '');
+        $data['address'] = trim($data['address'] ?? '');
 
         $validator = new Validator();
         $validator->field('name', $data['name'] ?? '')->required()->max(150);
         $validator->field('address', $data['address'] ?? '')->required()->max(255);
         $validator->field('city_id', $data['city_id'] ?? '')->required();
 
-        if ($validator->isSuccess()) {
+                $provinceId = filter_var(
+            $data['province_id'] ?? null,
+            FILTER_VALIDATE_INT,
+            ['options' => ['min_range' => 1]]
+        );
+
+        $cityId = filter_var(
+            $data['city_id'] ?? null,
+            FILTER_VALIDATE_INT,
+            ['options' => ['min_range' => 1]]
+        );
+
+        $errors = $validator->getErrors() ?? [];
+        $city = new City();
+
+        if (!$provinceId) {
+            $errors['province_id'] =
+                'Veuillez sélectionner une province valide.';
+        }
+
+        if (
+            !$cityId
+            || !$provinceId
+            || !$city->belongsToProvince($cityId, $provinceId)
+        ) {
+            $errors['city_id'] =
+                'Veuillez sélectionner une ville de la province choisie.';
+        }
+                $shopImage = new ShopImage();
+        $existingImages = $shopImage->getByShop((int) $id);
+        $allowedImageIds = array_map(
+            'intval',
+            array_column($existingImages, 'id')
+        );
+
+        $deleteIds = [];
+        $requestedDeletes = $data['delete_images'] ?? [];
+
+        if (!is_array($requestedDeletes)) {
+            $errors['images'] = 'Sélection de photos invalide.';
+        } else {
+            foreach ($requestedDeletes as $imageId) {
+                $imageId = filter_var(
+                    $imageId,
+                    FILTER_VALIDATE_INT,
+                    ['options' => ['min_range' => 1]]
+                );
+
+                if (
+                    !$imageId
+                    || !in_array($imageId, $allowedImageIds, true)
+                ) {
+                    $errors['images'] = 'Sélection de photos invalide.';
+                    continue;
+                }
+
+                $deleteIds[] = $imageId;
+            }
+        }
+
+        $deleteIds = array_values(array_unique($deleteIds));
+        $data['delete_images'] = $deleteIds;
+                $imageUrls = $data['image_urls'] ?? [];
+        $validUrls = [];
+
+        if (!is_array($imageUrls)) {
+            $errors['images'] = 'Format des photos invalide.';
+        } else {
+            if (count($imageUrls) > 3) {
+                $errors['images'] =
+                    'Vous pouvez ajouter trois photos maximum.';
+            }
+
+            foreach (array_slice($imageUrls, 0, 3) as $url) {
+                if (!is_string($url)) {
+                    $errors['images'] = 'URL de photo invalide.';
+                    continue;
+                }
+
+                $url = trim($url);
+
+                if ($url === '') {
+                    continue;
+                }
+
+                $scheme = strtolower(
+                    parse_url($url, PHP_URL_SCHEME) ?? ''
+                );
+
+                if (
+                    strlen($url) > 255
+                    || !filter_var($url, FILTER_VALIDATE_URL)
+                    || !in_array($scheme, ['http', 'https'], true)
+                ) {
+                    $errors['images'] =
+                        'Chaque photo doit avoir une URL http ou https valide de 255 caractères maximum.';
+                    continue;
+                }
+
+                $validUrls[] = $url;
+            }
+        }
+
+        $data['image_urls'] = $validUrls ?: [''];
+                $fileCount = 0;
+        $uploadErrors = $_FILES['images']['error'] ?? [];
+
+        if (!is_array($uploadErrors)) {
+            $errors['images'] = 'Format des fichiers invalide.';
+        } else {
+            foreach ($uploadErrors as $uploadError) {
+                if ($uploadError === UPLOAD_ERR_NO_FILE) {
+                    continue;
+                }
+
+                $fileCount++;
+
+                if ($uploadError !== UPLOAD_ERR_OK) {
+                    $errors['images'] =
+                        'Un fichier n’a pas pu être téléversé. Sélectionnez-le à nouveau.';
+                }
+            }
+        }
+
+        $remainingCount = count($existingImages) - count($deleteIds);
+        $totalCount = $remainingCount + count($validUrls) + $fileCount;
+
+        if ($totalCount > 3) {
+            $errors['images'] =
+                'Trois photos maximum au total. Retirez une photo avant d’en ajouter une autre.';
+        }
+
+        if (empty($errors)) {
             $shop->update([
                 'city_id'     => $data['city_id'],
                 'name'        => $data['name'],
@@ -302,10 +442,8 @@ class ShopController
             $shopImage = new ShopImage();
 
             // 1. SUPPRESSION des images cochées
-            if (isset($data['delete_images']) && is_array($data['delete_images'])) {
-                foreach ($data['delete_images'] as $imageId) {
-                    $shopImage->delete((int)$imageId);
-                }
+                       foreach ($deleteIds as $imageId) {
+                $shopImage->delete($imageId);
             }
 
             // On recalcule le nombre d'images restantes
@@ -361,10 +499,11 @@ class ShopController
             return View::redirect('shop/show?id=' . $id);
         }
 
-        return View::render('shops/edit', [
-            'errors' => $validator->getErrors(),
-            'shop'   => array_merge($shopData, $data),
-            'cities' => (new City())->select('name'),
+            return View::render('shops/edit', [
+            'errors' => $errors,
+            'shop' => array_merge($shopData, $data),
+            'cities' => $city->select('name'),
+            'provinces' => (new Province())->select('name'),
             'images' => (new ShopImage())->getByShop($id)
         ]);
     }
@@ -428,13 +567,23 @@ class ShopController
         $productModel = new Product();
 
         $images = array_slice($imageModel->getByShop($id), 0, 3);
+                $isFavorite = false;
+
+        if (isset($_SESSION['user_id'])) {
+            $favorite = new Favorite();
+            $isFavorite = $favorite->isFavorite(
+                (int) $_SESSION['user_id'],
+                (int) $id
+            );
+        }
 
         View::render('shops/show', [
             'title'    => $shop['name'],
             'shop'     => $shop,
             'images'   => $images,
             'reviews'  => $reviewModel->getByShop($id),
-            'products' => $productModel->getByShop($id)
+            'products' => $productModel->getByShop($id),
+            'isFavorite' => $isFavorite
         ]);
     }
 
