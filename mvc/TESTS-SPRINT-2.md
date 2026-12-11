@@ -169,8 +169,15 @@ de modification et de photos, puis a été supprimée.
 | Accès à /shop/create | Chrome affiche « Dangerous site » ; avertissement non contourné. | Bloqué |
 
 Ces résultats ne constituent pas une validation complète de WebDev.
-Les corrections locales doivent être intégrées et déployées avant
-leur vérification sur le serveur.
+Bernard a confirmé l’intégration et le déploiement de la branche
+fix/sprint-2-local-config sur WebDev.
+
+Lors d’une nouvelle tentative d’accès au site pour préparer la
+présentation, Chrome a de nouveau affiché « Dangerous site ».
+L’avertissement n’a pas été contourné et aucun identifiant n’a été
+saisi. La vérification des correctifs sur WebDev reste donc bloquée.
+
+La démonstration est préparée sur la version locale.
 
 ## Vérifications restant à effectuer — T18
 
