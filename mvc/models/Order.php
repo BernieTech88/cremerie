@@ -69,4 +69,60 @@ public function getAllOrders(): array
     return $stmt->fetchAll();
 }
 
+    /**
+     * Retourne une commande par son ID
+     * en vérifiant qu'elle appartient à l'utilisateur.
+     * Retourne null si introuvable ou non autorisée .
+     */
+    public function findByIdAndUser(int $orderId, int $userId): ?array
+    {
+        $sql = "
+            SELECT *
+            FROM orders
+            WHERE id = :order_id
+              AND user_id = :user_id
+            LIMIT 1
+        ";
+
+        $stmt = $this->prepare($sql);
+
+        $stmt->execute([
+            'order_id' => $orderId,
+            'user_id'  => $userId
+        ]);
+
+        $order = $stmt->fetch();
+
+        return $order ?: null;
+    }
+
+       /**
+     * Retourne les articles d'une commande,
+     * avec le nom du produit récupéré via JOIN.
+     */
+    public function getItems(int $orderId): array
+    {
+        $sql = "
+            SELECT
+                order_items.order_id,
+                order_items.product_id,
+                order_items.quantity,
+                order_items.unit_price,
+                order_items.subtotal,
+                products.name AS product_name
+            FROM order_items
+            INNER JOIN products
+                ON products.id = order_items.product_id
+            WHERE order_items.order_id = :order_id
+            ORDER BY order_items.product_id ASC
+        ";
+
+        $stmt = $this->prepare($sql);
+
+        $stmt->execute([
+            'order_id' => $orderId
+        ]);
+
+        return $stmt->fetchAll();
+    }
 }
