@@ -17,7 +17,11 @@
         </div>
     {% endif %}
 
-    <form method="post" action="{{ base }}/account/edit">
+    <form
+    method="post"
+    action="{{ base }}/account/edit"
+    class="shop-form auth-form"
+>
         <input
             type="hidden"
             name="csrf_token"

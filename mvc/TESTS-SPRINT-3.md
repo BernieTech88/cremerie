@@ -22,6 +22,8 @@
 | Jeton CSRF invalide | L’enregistrement est refusé avec le message « Session du formulaire invalide. Rechargez la page. ». | Réussi |
 | Réouverture après refus CSRF | Une nouvelle ouverture du formulaire permet de sauvegarder normalement avec un jeton valide. | Réussi |
 | Accès sans connexion | Après déconnexion, /account/edit redirige vers /login. | Réussi |
+| Affichage mobile à 375 px | Les champs et les actions restent dans la largeur de la page ; aucun élément n’est visuellement coupé. | Réussi |
+| Navigation au clavier | Tab permet d’atteindre les champs, Enregistrer et Annuler ; le focus noir est visible et Shift+Tab permet de revenir en arrière. | Réussi |
 
 ## Vérifications restant à effectuer
 
@@ -29,6 +31,5 @@
 - Vérifier les limites de longueur et les autres formats invalides.
 - Vérifier la modification du courriel vers une nouvelle adresse disponible.
 - Vérifier les tentatives de modification du compte d’un autre utilisateur.
-- Vérifier l’affichage mobile et la navigation au clavier.
 - Harmoniser la présentation du formulaire et les messages de validation.
 - Effectuer les vérifications sur la version intégrée, puis sur WebDev.
