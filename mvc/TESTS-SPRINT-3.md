@@ -30,9 +30,10 @@
 | Format du courriel invalide | Après remplacement du type email par text dans DevTools, la valeur « bonjour » est refusée par le serveur. | Réussi |
 | Message de validation en français | Un prénom composé d’espaces est refusé avec un message en français. | Réussi |
 | Paramètre user_id ajouté au formulaire | Un user_id inexistant est ignoré ; la modification concerne le compte connecté Élodie. | Réussi |
+| Accès au profil d’un autre utilisateur | Sous Élodie, les paramètres user_id=3 et id=3 dans l’URL affichent toujours le profil d’Élodie. | Réussi |
+| Modification avec l’identifiant d’un autre utilisateur | Les champs POST user_id=3 et id=3 ne changent pas le compte ciblé : seul le profil d’Élodie est modifié. Après connexion sous Hugo, le code postal de test n’apparaît pas dans son profil. | Réussi |
 
 ## Vérifications restant à effectuer
 
 - Vérifier les limites de longueur et les autres formats invalides.
-- Vérifier les tentatives de modification du compte d’un autre utilisateur.
 - Effectuer les vérifications sur la version intégrée, puis sur WebDev.
