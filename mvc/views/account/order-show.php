@@ -12,7 +12,13 @@
 
         <h2>Articles</h2>
         {% if items %}
-            <table class="table">
+           <div
+    class="shop-table"
+    role="region"
+    aria-label="Articles de la commande"
+    tabindex="0"
+>
+    <table>
                 <thead>
                     <tr>
                         <th>Produit</th>
@@ -40,6 +46,7 @@
                     </tr>
                 </tfoot>
             </table>
+            </div>
         {% else %}
             <p>Aucun article dans cette commande.</p>
         {% endif %}
@@ -47,7 +54,7 @@
         <p>Commande introuvable.</p>
     {% endif %}
 
-    <a href="{{ base }}/account/orders" class="btn button button--primary">
+    <a href="{{ base }}/account/orders" class="button button--primary order-back">
         Retour aux commandes
     </a>
 </div>

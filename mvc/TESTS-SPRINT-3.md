@@ -32,6 +32,25 @@
 | Paramètre user_id ajouté au formulaire | Un user_id inexistant est ignoré ; la modification concerne le compte connecté Élodie. | Réussi |
 | Accès au profil d’un autre utilisateur | Sous Élodie, les paramètres user_id=3 et id=3 dans l’URL affichent toujours le profil d’Élodie. | Réussi |
 | Modification avec l’identifiant d’un autre utilisateur | Les champs POST user_id=3 et id=3 ne changent pas le compte ciblé : seul le profil d’Élodie est modifié. Après connexion sous Hugo, le code postal de test n’apparaît pas dans son profil. | Réussi |
+## T20 — Liste et détails des commandes
+
+L’implémentation de Bernard, issue du commit 8b55098, a été reprise
+par cherry-pick dans le commit bcee3c3.
+
+Données de test locales : Produit test T20, prix unitaire de 4,50 $,
+commandé en quantité 2 par Élodie. Commande no 1.
+
+| Vérification | Résultat observé | Statut |
+| --- | --- | --- |
+| Liste vide | Le message « Aucune commande à afficher. » apparaît avant la création d’une commande. | Réussi |
+| Commande du client connecté | La commande créée par Élodie apparaît dans sa liste avec son numéro, sa date et le statut pending. | Réussi |
+| Détails et total | Le produit, la quantité 2, le prix unitaire de 4,50 $, le sous-total et le total de 9,00 $ sont affichés. | Réussi |
+| Accès depuis un autre compte | Hugo ouvrant la commande no 1 est redirigé vers sa liste vide, sans affichage des détails. | Réussi |
+| Accès sans connexion | L’accès aux détails sans session affiche la page de connexion. | Réussi |
+| Commande inexistante | L’identifiant 2147483647 redirige vers la liste des commandes. | Réussi |
+| Identifiant invalide | La valeur bonjour redirige vers la liste des commandes. | Réussi |
+| Affichage mobile à 375 px | La table défile horizontalement dans son bloc ; un espacement sépare la table du lien de retour. | Réussi |
+| Navigation au clavier sur ordinateur | Tab place le focus sur la région du tableau, puis sur le lien Retour aux commandes ; Shift+Tab revient au tableau. Le contour est visible. | Réussi |
 
 ## Vérifications restant à effectuer
 

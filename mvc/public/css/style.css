@@ -612,3 +612,12 @@ body.home {
     align-self: flex-start;
     margin-bottom: 1rem;
 }
+.order-back {
+    display: inline-block;
+    margin-top: 1.25rem;
+}
+
+.shop-table:focus-visible {
+    outline: 3px solid var(--color-text);
+    outline-offset: 3px;
+}
