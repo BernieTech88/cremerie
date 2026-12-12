@@ -148,6 +148,20 @@ class AccountController
         $validator->field('address', $data['address'])->max(255);
         $validator->field('postal_code', $data['postal_code'])->max(20);
                 $errors = $validator->getErrors() ?? [];
+                        $messages = [
+            'first_name' => 'Le prénom est obligatoire et doit contenir au maximum 100 caractères.',
+            'last_name' => 'Le nom est obligatoire et doit contenir au maximum 100 caractères.',
+            'email' => 'Veuillez saisir un courriel valide de 255 caractères maximum.',
+            'phone' => 'Le téléphone doit contenir au maximum 20 caractères.',
+            'address' => 'L’adresse doit contenir au maximum 255 caractères.',
+            'postal_code' => 'Le code postal doit contenir au maximum 20 caractères.',
+        ];
+
+        foreach ($messages as $field => $message) {
+            if (isset($errors[$field])) {
+                $errors[$field] = $message;
+            }
+        }
 
         // Vérifier la date et refuser une date future.
         if ($data['birth_date'] !== '') {

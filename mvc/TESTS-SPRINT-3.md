@@ -24,12 +24,15 @@
 | Accès sans connexion | Après déconnexion, /account/edit redirige vers /login. | Réussi |
 | Affichage mobile à 375 px | Les champs et les actions restent dans la largeur de la page ; aucun élément n’est visuellement coupé. | Réussi |
 | Navigation au clavier | Tab permet d’atteindre les champs, Enregistrer et Annuler ; le focus noir est visible et Shift+Tab permet de revenir en arrière. | Réussi |
+| Modification du courriel | Une nouvelle adresse disponible est enregistrée et affichée sur la page du compte ; l’adresse initiale est ensuite rétablie. | Réussi |
+| Ville inexistante | Un identifiant de ville inexistant, ajouté via DevTools, est refusé par le serveur avec un message explicite. | Réussi |
+| Prénom trop long | Après retrait de maxlength dans DevTools, un prénom de 101 caractères est refusé par le serveur. | Réussi |
+| Format du courriel invalide | Après remplacement du type email par text dans DevTools, la valeur « bonjour » est refusée par le serveur. | Réussi |
+| Message de validation en français | Un prénom composé d’espaces est refusé avec un message en français. | Réussi |
+| Paramètre user_id ajouté au formulaire | Un user_id inexistant est ignoré ; la modification concerne le compte connecté Élodie. | Réussi |
 
 ## Vérifications restant à effectuer
 
-- Vérifier le refus d’une ville inexistante par requête directe.
 - Vérifier les limites de longueur et les autres formats invalides.
-- Vérifier la modification du courriel vers une nouvelle adresse disponible.
 - Vérifier les tentatives de modification du compte d’un autre utilisateur.
-- Harmoniser la présentation du formulaire et les messages de validation.
 - Effectuer les vérifications sur la version intégrée, puis sur WebDev.
