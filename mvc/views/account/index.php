@@ -15,7 +15,7 @@
             <p><strong>Nom complet :</strong> {{ user.first_name }} {{ user.last_name }}</p>
             <p><strong>Courriel :</strong> {{ user.email }}</p>
 
-            {% if profile and (profile.phone or profile.address or profile.city_name) %}
+            {% if profile %}
                 <hr style="margin: 1rem 0; border: 0; border-top: 1px solid #eee;">
                 {% if profile.phone %}<p><strong>Téléphone :</strong> {{ profile.phone }}</p>{% endif %}
                 {% if profile.address %}<p><strong>Adresse :</strong> {{ profile.address }}</p>{% endif %}

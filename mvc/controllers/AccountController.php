@@ -58,7 +58,9 @@ class AccountController
         if (!isset($_SESSION['user_id'])) {
             return View::redirect('login');
         }
-
+        if (empty($_SESSION['profile_csrf_token'])) {
+            $_SESSION['profile_csrf_token'] = bin2hex(random_bytes(32));
+}
         $userId = (int) $_SESSION['user_id'];
 
         $userModel     = new User();
@@ -99,25 +101,106 @@ class AccountController
         if (!isset($_SESSION['user_id'])) {
             return View::redirect('login');
         }
+        $token = $data['csrf_token'] ?? null;
+        $sessionToken = $_SESSION['profile_csrf_token'] ?? null;
+
+        if (
+            !is_string($token)
+            || !is_string($sessionToken)
+            || $sessionToken === ''
+            || !hash_equals($sessionToken, $token)
+        ) {
+            http_response_code(403);
+            echo 'Session du formulaire invalide. Rechargez la page.';
+            return;
+        }
+
         $userId = (int) $_SESSION['user_id'];
+                // Normaliser uniquement les champs modifiables du profil.
+        $fields = [
+            'first_name',
+            'last_name',
+            'email',
+            'phone',
+            'address',
+            'postal_code',
+            'birth_date',
+            'city_id',
+        ];
+
+        foreach ($fields as $field) {
+            $value = $data[$field] ?? '';
+            $data[$field] = is_string($value) ? trim($value) : '';
+        }
 
         $validator = new Validator();
-        $validator->field('first_name', $data['first_name'] ?? '')->required()->max(100);
-        $validator->field('last_name', $data['last_name'] ?? '')->required()->max(100);
-        $validator->field('email', $data['email'] ?? '')->required()->email();
-        if (!empty($data['phone']))       $validator->field('phone', $data['phone'])->max(20);
-        if (!empty($data['postal_code'])) $validator->field('postal_code', $data['postal_code'])->max(20);
+
+        $validator->field('first_name', $data['first_name'])
+            ->required()->max(100);
+
+        $validator->field('last_name', $data['last_name'])
+            ->required()->max(100);
+
+        $validator->field('email', $data['email'])
+            ->required()->max(255)->email();
+
+        $validator->field('phone', $data['phone'])->max(20);
+        $validator->field('address', $data['address'])->max(255);
+        $validator->field('postal_code', $data['postal_code'])->max(20);
+                $errors = $validator->getErrors() ?? [];
+
+        // Vérifier la date et refuser une date future.
+        if ($data['birth_date'] !== '') {
+            $date = \DateTimeImmutable::createFromFormat(
+                '!Y-m-d',
+                $data['birth_date']
+            );
+
+            if (
+                !$date
+                || $date->format('Y-m-d') !== $data['birth_date']
+                || $date > new \DateTimeImmutable('today')
+            ) {
+                $errors['birth_date'] =
+                    'Veuillez saisir une date de naissance valide, non future.';
+            }
+        }
+
+        // Vérifier que la ville sélectionnée existe.
+        if ($data['city_id'] !== '') {
+            $cityId = filter_var(
+                $data['city_id'],
+                FILTER_VALIDATE_INT,
+                ['options' => ['min_range' => 1]]
+            );
+
+            if ($cityId === false) {
+                $errors['city_id'] = 'Veuillez sélectionner une ville valide.';
+            } else {
+                $cityModel = new City();
+
+                if (!$cityModel->selectId($cityId)) {
+                    $errors['city_id'] =
+                        'Veuillez sélectionner une ville existante.';
+                }
+            }
+        }
 
         $userModel = new User();
+
+        if ($errors) {
+            return $this->renderEditWithErrors(
+                $userId,
+                $userModel,
+                $errors,
+                $data
+            );
+        }
+
         $existing = $userModel->unique('email', $data['email'] ?? '');
         if ($existing && (int) $existing['id'] !== $userId) {
             return $this->renderEditWithErrors($userId, $userModel,
                 ['email' => 'Ce courriel est déjà utilisé.'], $data);
-        }
-
-        if (!$validator->isSuccess()) {
-            return $this->renderEditWithErrors($userId, $userModel,
-                $validator->getErrors(), $data);
         }
 
         $userModel->update([
@@ -126,8 +209,7 @@ class AccountController
             'email'      => $data['email'],
         ], $userId);
 
-        $_SESSION['first_name'] = $data['first_name'];
-        $_SESSION['last_name']  = $data['last_name'];
+
 
         $profileModel = new CustomerProfile();
         $profile = $profileModel->findByUserId($userId);
@@ -145,7 +227,9 @@ class AccountController
         } else {
             $profileModel->insert($profileData);
         }
-
+        $_SESSION['first_name'] = $data['first_name'];
+        $_SESSION['last_name'] = $data['last_name'];
+        $_SESSION['email'] = $data['email'];
         return View::redirect('account');
     }
 
