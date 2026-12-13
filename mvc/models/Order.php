@@ -125,4 +125,39 @@ public function getAllOrders(): array
 
         return $stmt->fetchAll();
     }
+        /**
+     * Commandes contenant uniquement les produits du propriétaire.
+     */
+    public function getByOwner(int $ownerId): array
+    {
+        $sql = "
+            SELECT o.*
+            FROM orders o
+            WHERE EXISTS (
+                SELECT 1
+                FROM order_items oi
+                JOIN products p ON p.id = oi.product_id
+                JOIN shops s ON s.id = p.shop_id
+                WHERE oi.order_id = o.id
+                  AND s.owner_id = :owner_id
+            )
+            AND NOT EXISTS (
+                SELECT 1
+                FROM order_items oi
+                JOIN products p ON p.id = oi.product_id
+                JOIN shops s ON s.id = p.shop_id
+                WHERE oi.order_id = o.id
+                  AND s.owner_id <> :other_owner_id
+            )
+            ORDER BY o.created_at DESC, o.id DESC
+        ";
+
+        $statement = $this->prepare($sql);
+        $statement->execute([
+            'owner_id' => $ownerId,
+            'other_owner_id' => $ownerId,
+        ]);
+
+        return $statement->fetchAll();
+    }
 }

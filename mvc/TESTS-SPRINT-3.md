@@ -75,6 +75,26 @@ La disponibilité du courriel est vérifiée progressivement par API.
 Le contrôle définitif reste effectué par le serveur à l’envoi.
 La vérification sur la version intégrée et sur WebDev reste à réaliser.
 | Après réactivation et actualisation, les boutons de visibilité réapparaissent. | Réussi |
+## T23 — Protection de la gestion des commandes
+
+Compte propriétaire supplémentaire créé uniquement en local :
+owner.t23@example.com.
+
+| Vérification | Résultat observé | Statut |
+| --- | --- | --- |
+| Accès sous un compte client | L’accès à /owner/orders est refusé avec un message réservé aux propriétaires et administrateurs. | Réussi |
+| Accès sans connexion | /owner/orders redirige vers /login. | Réussi |
+| Consultation par le propriétaire concerné | Alex voit la commande du produit de sa crèmerie. | Réussi |
+| Modification autorisée | Alex confirme la commande ; le statut devient confirmed. | Réussi |
+| Jeton CSRF invalide | La modification est refusée ; après réouverture, le statut reste confirmed. | Réussi |
+| Statut invalide | La valeur invalid-status est refusée avec un message explicite. | Réussi |
+| Liste d’un autre propriétaire | Le compte owner.t23@example.com ne voit aucune commande reçue. | Réussi |
+| Requête avec un jeton invalide | Sous le second propriétaire, la requête POST reçoit HTTP 403 et un message de session invalide. | Réussi |
+| Modification d’une commande étrangère | Avec un jeton valide, le second propriétaire reçoit HTTP 403 et « Commande inaccessible. ». Une connexion ultérieure sous Alex confirme que le statut est resté confirmed. | Réussi |
+
+Le parcours administrateur et le cas d’une commande contenant
+des produits de plusieurs propriétaires restent à vérifier.
+Ces résultats ne constituent pas une validation complète de T23.
 
 ## Vérifications restant à effectuer
 
