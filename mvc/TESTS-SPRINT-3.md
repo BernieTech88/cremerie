@@ -94,7 +94,15 @@ owner.t23@example.com.
 
 Le parcours administrateur et le cas d’une commande contenant
 des produits de plusieurs propriétaires restent à vérifier.
-Ces résultats ne constituent pas une validation complète de T23.
+Ces résultats ne constituent pas une validation complète de T23
+### T23 — Sécurisation de la création des commandes
+
+| Vérification | Résultat observé | Statut |
+| --- | --- | --- |
+| Commande valide | Une quantité de 3 au prix unitaire de 4,50 $ produit un sous-total de 13,50 $. | Réussi |
+| Quantité nulle | Après modification dans DevTools, la quantité 0 est refusée par le serveur ; aucune commande supplémentaire n’apparaît. | Réussi |
+| Jeton CSRF invalide | Le serveur refuse l’enregistrement avec un message explicite. | Réussi |
+| Produit inexistant | Un identifiant de produit inexistant est refusé avec « Produit introuvable. » ; le nombre de commandes reste inchangé. | Réussi |
 
 ## Vérifications restant à effectuer
 

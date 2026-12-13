@@ -26,7 +26,11 @@
         method="post"
         action="{{ base }}/order/checkout"
     >
-
+        <input
+            type="hidden"
+            name="csrf_token"
+            value="{{ session.checkout_csrf_token|default('')|e }}"
+        >
         <input
             type="hidden"
             name="product_id"
