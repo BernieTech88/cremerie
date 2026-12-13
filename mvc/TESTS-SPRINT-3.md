@@ -60,12 +60,21 @@ commandé en quantité 2 par Élodie. Commande no 1.
 | Visibilité des mots de passe à l’inscription | Les deux boutons fonctionnent indépendamment, chacun sur son champ. | Réussi |
 | Confirmation différente | Deux mots de passe différents déclenchent le message « Les mots de passe ne correspondent pas. » lors de reportValidity(). | Réussi |
 | Confirmation corrigée | Après saisie de deux mots de passe identiques, reportValidity() retourne true et le message disparaît. | Réussi |
+| Courriel déjà utilisé — API | La saisie de camille.client@example.com affiche « Ce courriel est déjà utilisé. ». | Réussi |
+| Courriel disponible — API | Une adresse de test disponible affiche « Ce courriel est disponible. ». | Réussi |
+| Format du courriel invalide | La valeur bonjour efface le message précédent ; reportValidity() retourne false avec une indication du navigateur. | Réussi |
+| Erreur réseau | En mode Offline, un message indique que la vérification est indisponible et sera effectuée à l’envoi. | Réussi |
+| Reprise du réseau | Après retour à No throttling et nouvelle saisie, la vérification API fonctionne de nouveau. | Réussi |
+| Inscription sans JavaScript | Les boutons de visibilité sont masqués. Le serveur refuse un courriel déjà utilisé et conserve le prénom, le nom et le courriel saisis. | Réussi |
+| Réactivation de JavaScript | Après réactivation et actualisation, les boutons de visibilité réapparaissent. | Réussi |
 
 Les essais de confirmation ont utilisé reportValidity() sans envoyer
 le formulaire ni créer de compte.
 
-Les autres contrôles de T22, notamment la validation progressive
-par API et le fonctionnement sans JavaScript, restent à réaliser.
+La disponibilité du courriel est vérifiée progressivement par API.
+Le contrôle définitif reste effectué par le serveur à l’envoi.
+La vérification sur la version intégrée et sur WebDev reste à réaliser.
+| Après réactivation et actualisation, les boutons de visibilité réapparaissent. | Réussi |
 
 ## Vérifications restant à effectuer
 

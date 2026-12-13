@@ -55,7 +55,15 @@
                 value="{{ user.email|default('')|e }}"
                 autocomplete="email"
                 required
+                maxlength="255"
+                data-check-email-url="{{ base }}/api/check-email"
+                aria-describedby="register-email-status"
             >
+            <p
+                id="register-email-status"
+                role="status"
+                aria-live="polite"
+></p>
             {% if errors.email %}
                 <p class="auth-error">{{ errors.email }}</p>
             {% endif %}

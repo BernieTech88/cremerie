@@ -40,3 +40,90 @@ if (registerPassword && registerConfirmation) {
 
     checkPasswordConfirmation();
 }
+// Vérifier le courriel après une courte pause dans la saisie.
+const registerEmail = document.getElementById('register-email');
+const emailStatus = document.getElementById('register-email-status');
+
+if (registerEmail && emailStatus) {
+    let timer;
+    let controller;
+    let requestVersion = 0;
+
+    const checkEmail = async (version, email) => {
+        controller = new AbortController();
+
+        emailStatus.textContent = 'Vérification du courriel…';
+
+        try {
+            const response = await fetch(
+                registerEmail.dataset.checkEmailUrl,
+                {
+                    method: 'POST',
+                    headers: {
+                        Accept: 'application/json',
+                    },
+                    body: new URLSearchParams({ email }),
+                    signal: controller.signal,
+                }
+            );
+
+            const result = await response.json();
+
+            if (version !== requestVersion) {
+                return;
+            }
+
+            if (!response.ok) {
+                throw new Error(
+                    result.error || 'Vérification impossible.'
+                );
+            }
+
+            if (
+                typeof result.available !== 'boolean'
+                || typeof result.message !== 'string'
+            ) {
+                throw new Error('Réponse du serveur invalide.');
+            }
+
+            emailStatus.textContent = result.message;
+            registerEmail.setCustomValidity(
+                result.available ? '' : result.message
+            );
+        } catch (error) {
+            if (
+                error.name === 'AbortError'
+                || version !== requestVersion
+            ) {
+                return;
+            }
+
+            registerEmail.setCustomValidity('');
+            emailStatus.textContent =
+                'Vérification indisponible. Le courriel sera vérifié à l’envoi.';
+        }
+    };
+
+    registerEmail.addEventListener('input', () => {
+        clearTimeout(timer);
+        controller?.abort();
+
+        const version = ++requestVersion;
+
+        registerEmail.setCustomValidity('');
+        emailStatus.textContent = '';
+
+        if (
+            registerEmail.value.trim() === ''
+            || !registerEmail.validity.valid
+        ) {
+            return;
+        }
+
+        const email = registerEmail.value.trim();
+
+        timer = setTimeout(() => {
+            checkEmail(version, email);
+        }, 500);
+    });
+}

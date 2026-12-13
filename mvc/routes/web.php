@@ -63,6 +63,7 @@ Route::get('/order/show', 'OrderController@show');
 // API
 // ==========================================
 Route::get('/api/search', 'ApiController@searchShops');
+Route::post('/api/check-email', 'ApiController@checkEmail');
 Route::post('/api/cities', 'ApiController@citiesByProvince');
 Route::post('/api/favorite', 'ApiController@toggleFavorite');
 Route::post('/api/review', 'ApiController@addReview');

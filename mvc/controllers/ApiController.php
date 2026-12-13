@@ -8,6 +8,7 @@ use App\Models\Shop;
 use App\Models\City;
 use App\Providers\View;
 use App\Providers\Validator;
+use App\Models\User;
 
 /**
  * Contrôleur responsable des requêtes API
@@ -15,6 +16,43 @@ use App\Providers\Validator;
  */
 class ApiController
 {
+
+        /**
+     * Vérifie la disponibilité d’un courriel à l’inscription.
+     */
+    public function checkEmail(array $data = []): void
+    {
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store');
+
+        $email = is_string($data['email'] ?? null)
+            ? trim($data['email'])
+            : '';
+
+        if (
+            $email === ''
+            || strlen($email) > 255
+            || !filter_var($email, FILTER_VALIDATE_EMAIL)
+        ) {
+            http_response_code(422);
+
+            echo json_encode([
+                'error' => 'Veuillez saisir un courriel valide.'
+            ], JSON_UNESCAPED_UNICODE);
+
+            return;
+        }
+
+        $user = new User();
+        $available = !$user->unique('email', $email);
+
+        echo json_encode([
+            'available' => $available,
+            'message' => $available
+                ? 'Ce courriel est disponible.'
+                : 'Ce courriel est déjà utilisé.'
+        ], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+    }
     /**
      * Recherche des crèmeries (AJAX).
      * Version du collègue (sprint-2-tests).
