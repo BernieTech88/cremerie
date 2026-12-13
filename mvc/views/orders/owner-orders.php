@@ -27,6 +27,7 @@
         <form
             method="post"
             action="{{ base }}/owner/orders/status"
+            class="order-status-form"
         >
         <input
                 type="hidden"

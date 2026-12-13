@@ -624,3 +624,8 @@ body.home {
 [data-password-toggle][hidden] {
     display: none;
 }
+.order-status-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}

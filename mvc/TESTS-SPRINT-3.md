@@ -4,7 +4,7 @@
 
 - Environnement local : http://localhost:8000.
 - Navigateur : Google Chrome.
-- Branche : feature/sprint-3-profile.
+- Branche actuelle : feature/sprint-3-security.
 - Ces résultats ne constituent pas une validation de WebDev.
 
 ## T19 — Consultation et modification du profil
@@ -75,6 +75,7 @@ La disponibilité du courriel est vérifiée progressivement par API.
 Le contrôle définitif reste effectué par le serveur à l’envoi.
 La vérification sur la version intégrée et sur WebDev reste à réaliser.
 | Après réactivation et actualisation, les boutons de visibilité réapparaissent. | Réussi |
+
 ## T23 — Protection de la gestion des commandes
 
 Compte propriétaire supplémentaire créé uniquement en local :
@@ -103,6 +104,16 @@ Ces résultats ne constituent pas une validation complète de T23
 | Quantité nulle | Après modification dans DevTools, la quantité 0 est refusée par le serveur ; aucune commande supplémentaire n’apparaît. | Réussi |
 | Jeton CSRF invalide | Le serveur refuse l’enregistrement avec un message explicite. | Réussi |
 | Produit inexistant | Un identifiant de produit inexistant est refusé avec « Produit introuvable. » ; le nombre de commandes reste inchangé. | Réussi |
+### T23 — Affichage mobile et navigation au clavier
+
+| Vérification | Résultat observé | Statut |
+| --- | --- | --- |
+| Connexion à 375 px | Les champs, boutons et liens restent visibles, sans débordement horizontal. | Réussi |
+| Clavier — connexion | Tab et Shift+Tab permettent de parcourir les éléments interactifs avec un focus visible. | Réussi |
+| Inscription à 375 px | Tous les champs et boutons restent dans la largeur de la page, sans défilement horizontal. | Réussi |
+| Clavier — inscription | Les champs, boutons et liens sont accessibles avec un focus visible. | Réussi |
+| Commandes reçues à 375 px | Les boutons se répartissent sur deux colonnes avec des espacements, sans débordement horizontal. | Réussi |
+| Clavier — commandes reçues | Tab et Shift+Tab permettent de parcourir les boutons de statut avec un focus visible. | Réussi |
 
 ## Vérifications restant à effectuer
 
