@@ -121,6 +121,44 @@
         <p class="error">{{ errors.city_id }}</p>
     {% endif %}
 
+        <p id="coordinates-help">
+        Coordonnées facultatives pour le tri par proximité.
+        Renseignez les deux valeurs avec un point décimal.
+    </p>
+
+    <label for="shop-latitude">Latitude</label>
+    <input
+        id="shop-latitude"
+        type="number"
+        name="latitude"
+        min="-90"
+        max="90"
+        step="any"
+        value="{{ shop.latitude|default('')|e }}"
+        aria-describedby="coordinates-help"
+    >
+    {% if errors.latitude %}
+        <p class="error" role="alert">{{ errors.latitude|e }}</p>
+    {% endif %}
+
+    <label for="shop-longitude">Longitude</label>
+    <input
+        id="shop-longitude"
+        type="number"
+        name="longitude"
+        min="-180"
+        max="180"
+        step="any"
+        value="{{ shop.longitude|default('')|e }}"
+        aria-describedby="coordinates-help"
+    >
+    {% if errors.longitude %}
+        <p class="error" role="alert">{{ errors.longitude|e }}</p>
+    {% endif %}
+
+    {% if errors.coordinates %}
+        <p class="error" role="alert">{{ errors.coordinates|e }}</p>
+    {% endif %}
     <p id="cities-status" role="status"></p>
 
     {#

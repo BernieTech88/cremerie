@@ -130,6 +130,7 @@ class ShopController
         );
 
         $errors = $validator->getErrors() ?? [];
+        $this->validateCoordinates($data, $errors);
         $city = new City();
         $province = new Province();
 
@@ -165,8 +166,8 @@ class ShopController
                 'description' => $data['description'] ?? '',
                 'address'     => $data['address'],
                 'postal_code' => $data['postal_code'] ?? '',
-                'latitude'    => null,
-                'longitude'   => null
+                'latitude'    => $data['latitude'],
+                'longitude'   => $data['longitude']
             ]);
 
             $shopImage = new ShopImage();
@@ -311,6 +312,7 @@ class ShopController
         );
 
         $errors = $validator->getErrors() ?? [];
+        $this->validateCoordinates($data, $errors);
         $city = new City();
 
         if (!$provinceId) {
@@ -436,7 +438,9 @@ class ShopController
                 'name'        => $data['name'],
                 'description' => $data['description'] ?? '',
                 'address'     => $data['address'],
-                'postal_code' => $data['postal_code'] ?? ''
+                'postal_code' => $data['postal_code'] ?? '',
+                'latitude'    => $data['latitude'],
+                'longitude'   => $data['longitude']
             ], $id);
 
             $shopImage = new ShopImage();
@@ -602,5 +606,51 @@ class ShopController
             'title' => 'Mes favoris',
             'shops' => $favorite->getByUser((int) $_SESSION['user_id'])
         ]);
+    }
+        /**
+     * Valide les coordonnées facultatives d’une crèmerie.
+     */
+    private function validateCoordinates(array &$data, array &$errors): void
+    {
+        foreach (['latitude' => 90, 'longitude' => 180] as $field => $limit) {
+            $raw = $data[$field] ?? '';
+
+            if (!is_string($raw)) {
+                $errors[$field] = 'Veuillez saisir une coordonnée valide.';
+                $data[$field] = null;
+                continue;
+            }
+
+            $raw = trim($raw);
+            $data[$field] = $raw;
+
+            if ($raw === '') {
+                $data[$field] = null;
+                continue;
+            }
+
+            $value = filter_var($raw, FILTER_VALIDATE_FLOAT);
+
+            if (
+                $value === false
+                || !is_finite($value)
+                || $value < -$limit
+                || $value > $limit
+            ) {
+                $errors[$field] =
+                    "La coordonnée doit être comprise entre -$limit et $limit.";
+                continue;
+            }
+
+            $data[$field] = $value;
+        }
+
+        if (
+            ($data['latitude'] === null)
+            !== ($data['longitude'] === null)
+        ) {
+            $errors['coordinates'] =
+                'Veuillez renseigner la latitude et la longitude ensemble.';
+        }
     }
 }

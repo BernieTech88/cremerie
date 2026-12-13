@@ -114,6 +114,28 @@ Ces résultats ne constituent pas une validation complète de T23
 | Clavier — inscription | Les champs, boutons et liens sont accessibles avec un focus visible. | Réussi |
 | Commandes reçues à 375 px | Les boutons se répartissent sur deux colonnes avec des espacements, sans débordement horizontal. | Réussi |
 | Clavier — commandes reçues | Tab et Shift+Tab permettent de parcourir les boutons de statut avec un focus visible. | Réussi |
+## T26 — Tri par proximité
+
+Coordonnées fictives utilisées uniquement pour les essais locaux :
+- Crèmerie Démo Photos : 45.50, -73.57.
+- Crèmerie Démo Sans Photo : 46.50, -73.57.
+
+| Vérification | Résultat observé | Statut |
+| --- | --- | --- |
+| Conservation des coordonnées | Après enregistrement et réouverture du formulaire, les deux valeurs sont conservées. | Réussi |
+| Coordonnées incomplètes | Une latitude sans longitude est refusée avec un message explicite. | Réussi |
+| Géolocalisation indisponible | Un message indique que la position est indisponible et propose le tri A à Z. | Réussi |
+| Tri par distance | Après autorisation de la localisation, les distances sont affichées en kilomètres à vol d’oiseau et triées par ordre croissant. | Réussi |
+| Coordonnées absentes | Les crèmeries sans coordonnées apparaissent après celles dont la distance est connue, avec « Distance indisponible ». | Réussi |
+| Filtre et proximité | La recherche Démo conserve deux résultats triés par distance. | Réussi |
+| Réinitialisation | Le tri alphabétique est rétabli et les distances disparaissent. | Réussi |
+| Actualisation | Le filtre, le tri par proximité et les distances sont rétablis après F5. | Réussi |
+| Historique du navigateur | Après réinitialisation, Retour restaure le filtre et le tri par proximité. | Réussi |
+
+La position de l’utilisateur reste dans la mémoire JavaScript de la page.
+Elle n’est pas ajoutée à l’URL ni envoyée à l’API de recherche.
+Les coordonnées fictives ne représentent pas les adresses des établissements.
+La validation sur la version intégrée et sur WebDev reste à effectuer.
 
 ## Vérifications restant à effectuer
 
