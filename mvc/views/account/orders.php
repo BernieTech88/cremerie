@@ -1,6 +1,5 @@
 {% include 'layouts/header.php' with {'title': 'Mes commandes'} %}
-<main class="container">
-
+<div class="container">
 <h1>Mes commandes</h1>
 
 {% for order in orders %}
@@ -32,6 +31,6 @@
     </p>
 
 {% endfor %}
-</main>
+</div>
 
 {% include 'layouts/footer.php' %}

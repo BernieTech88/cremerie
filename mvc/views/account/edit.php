@@ -3,7 +3,7 @@
 {% set values = old is defined ? old : user %}
 {% set details = old is defined ? old : profile %}
 
-<main class="container">
+<div class="container">
     <h1>Modifier mon profil</h1>
 
     {% if errors is defined and errors %}
@@ -134,6 +134,6 @@
 
         <a href="{{ base }}/account">Annuler</a>
     </form>
-</main>
+</div>
 
 {% include 'layouts/footer.php' %}

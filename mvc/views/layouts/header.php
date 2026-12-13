@@ -11,6 +11,7 @@
             <link rel="stylesheet" href="{{ asset }}/css/{{ css }}">
         {% endfor %}
     {% endif %}
+    <script src="{{ asset }}/js/validation.js" defer></script>
 </head>
 <body>
     <a class="skip-link" href="#main-content">Aller au contenu principal</a>

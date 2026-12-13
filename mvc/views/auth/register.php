@@ -1,4 +1,5 @@
 {% include 'layouts/header.php' with {'title': 'Inscription'} %}
+{% set user = old|default(user|default({})) %}
 
 <section class="auth-card" aria-labelledby="register-title">
     <h1 id="register-title">Inscription</h1>
@@ -19,7 +20,7 @@
                 id="register-first-name"
                 type="text"
                 name="first_name"
-                value="{{ user.first_name|default('') }}"
+                value="{{ user.first_name|default('')|e }}"
                 autocomplete="given-name"
                 maxlength="100"
                 required
@@ -35,7 +36,7 @@
                 id="register-last-name"
                 type="text"
                 name="last_name"
-                value="{{ user.last_name|default('') }}"
+                value="{{ user.last_name|default('')|e }}"
                 autocomplete="family-name"
                 maxlength="100"
                 required
@@ -51,7 +52,7 @@
                 id="register-email"
                 type="email"
                 name="email"
-                value="{{ user.email|default('') }}"
+                value="{{ user.email|default('')|e }}"
                 autocomplete="email"
                 required
             >
@@ -92,6 +93,16 @@
                 autocomplete="new-password"
                 required
             >
+            <button
+                type="button"
+                class="button"
+                data-password-toggle="register-password"
+                aria-controls="register-password"
+                aria-pressed="false"
+                hidden
+>
+    Afficher le mot de passe
+</button>
             {% if errors.password %}
                 <p class="auth-error">{{ errors.password }}</p>
             {% endif %}
@@ -108,6 +119,16 @@
                 autocomplete="new-password"
                 required
             >
+            <button
+                type="button"
+                class="button"
+                data-password-toggle="register-password-confirm"
+                aria-controls="register-password-confirm"
+                aria-pressed="false"
+                hidden
+>
+    Afficher la confirmation
+</button>
             {% if errors.password_confirm %}
                 <p class="auth-error">{{ errors.password_confirm }}</p>
             {% endif %}

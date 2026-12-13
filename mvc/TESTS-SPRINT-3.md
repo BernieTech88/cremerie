@@ -52,6 +52,21 @@ commandé en quantité 2 par Élodie. Commande no 1.
 | Affichage mobile à 375 px | La table défile horizontalement dans son bloc ; un espacement sépare la table du lien de retour. | Réussi |
 | Navigation au clavier sur ordinateur | Tab place le focus sur la région du tableau, puis sur le lien Retour aux commandes ; Shift+Tab revient au tableau. Le contour est visible. | Réussi |
 
+## T22 — Validation JavaScript et visibilité des mots de passe
+
+| Vérification | Résultat observé | Statut |
+| --- | --- | --- |
+| Visibilité du mot de passe à la connexion | Le bouton affiche puis masque le mot de passe ; son libellé est actualisé. | Réussi |
+| Visibilité des mots de passe à l’inscription | Les deux boutons fonctionnent indépendamment, chacun sur son champ. | Réussi |
+| Confirmation différente | Deux mots de passe différents déclenchent le message « Les mots de passe ne correspondent pas. » lors de reportValidity(). | Réussi |
+| Confirmation corrigée | Après saisie de deux mots de passe identiques, reportValidity() retourne true et le message disparaît. | Réussi |
+
+Les essais de confirmation ont utilisé reportValidity() sans envoyer
+le formulaire ni créer de compte.
+
+Les autres contrôles de T22, notamment la validation progressive
+par API et le fonctionnement sans JavaScript, restent à réaliser.
+
 ## Vérifications restant à effectuer
 
 - Vérifier les limites de longueur et les autres formats invalides.
