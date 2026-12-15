@@ -4,7 +4,7 @@
 
 ## Technologies
 
-PHP, MySQL, Twig, HTML et CSS.
+PHP, MySQL, Twig, HTML, CSS et JavaScript.
 Les dépendances PHP sont gérées avec Composer.
 
 ## Installation locale
@@ -60,7 +60,7 @@ php -S localhost:8000 router.php
 
 Ouvrir la fiche de démonstration :
 
-http://localhost:8000/shops/show?id=1
+http://localhost:8000/shop/show?id=1
 
 L’identifiant peut varier si la base contenait déjà des données.
 
@@ -96,26 +96,41 @@ Les résultats et les cas restant à vérifier sont documentés dans :
 - `TESTS-SPRINT-1.md` : bilan du premier sprint.
 - `TESTS-SPRINT-2.md` : tests du deuxième sprint, corrections après
   intégration et vérifications partielles sur WebDev.
+- `TESTS-SPRINT-3.md` : profil, commandes, validation JavaScript,
+  sécurité, accessibilité, affichage mobile et tri par proximité.
 
-## État actuel — Sprint 2
+## État actuel — Sprint 3
 
-La version locale comprend la recherche, les filtres et le tri,
-les fiches détaillées, la page personnelle des favoris et les
-interactions des favoris et des avis sans rechargement complet.
+La version locale comprend :
+- la recherche, les filtres et le tri alphabétique des crèmeries ;
+- les fiches détaillées, les favoris et les avis sans rechargement complet ;
+- la consultation et la modification du profil du compte connecté ;
+- la liste des commandes du client et leurs détails ;
+- la visibilité des mots de passe, leur confirmation à l’inscription
+  et la vérification progressive du courriel par API ;
+- la protection de la gestion des commandes par rôle, propriétaire
+  et jeton CSRF ;
+- la création d’une commande et de son article dans une transaction ;
+- le tri par proximité avec autorisation de géolocalisation.
 
-Les formulaires de création et de modification proposent les villes
-selon la province. La modification permet l’ajout de photos par URL,
-leur aperçu, le retrait et le téléversement de fichiers.
-La limite globale de trois photos a été vérifiée en modification.
+Les crèmeries sans coordonnées apparaissent à la fin du tri par
+proximité. Les distances sont calculées à vol d’oiseau.
+La position de l’utilisateur n’est pas envoyée à l’API de recherche.
 
-Les routes `/` et `/home` affichent l’annuaire.
-Les menus proposent des liens adaptés au rôle.
+Les vérifications locales sont détaillées dans TESTS-SPRINT-3.md.
+Elles comprennent les accès entre comptes, les validations,
+l’affichage mobile et la navigation au clavier.
 
-Version préparée depuis la branche `fix/sprint-2-local-config`.
-L’intégration et le déploiement des derniers correctifs sur WebDev
-restent à confirmer. T18 demeure en cours ; les contrôles non exécutés
-et les anomalies observées sont indiqués dans le rapport du Sprint 2.
+Les modifications de Dmytro sont proposées dans la PR no 1 :
+https://github.com/BernieTech88/cremerie/pull/1
 
-Les scripts SQL fournissent les données initiales. Les enregistrements
-créés pendant les tests locaux ne sont pas inclus dans ces scripts.
+Branche proposée : integration/sprint-3-dmytro.
+La fusion, la coordination avec les autres travaux du Sprint 3
+et les vérifications finales sur WebDev restent à effectuer.
+Les contrôles restant du Sprint 2 sont décrits dans TESTS-SPRINT-2.md.
+
+Les scripts SQL fournissent les données initiales.
+Les comptes supplémentaires, produits, commandes et coordonnées
+fictives créés pendant les essais locaux ne sont pas inclus
+automatiquement dans ces scripts.
 Les URL contenant localhost doivent être adaptées pour l’hébergement.
