@@ -43,8 +43,11 @@ SOURCE db/cremerie.sql;
 SOURCE db/seed.sql;
 SOURCE db/seed-images.sql;
 SOURCE db/seed-locations.sql;
+SOURCE db/seed-sprint3.sql;
 ```
-
+Le fichier seed-sprint3.sql ajoute un produit fictif, une commande
+de démonstration et des coordonnées fictives pour tester le tri
+par proximité. Il est réservé à une base de démonstration.
 Ces fichiers sont prévus pour une nouvelle installation.
 Ne pas les réexécuter sur une base déjà remplie.
 

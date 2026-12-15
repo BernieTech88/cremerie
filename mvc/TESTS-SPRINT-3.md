@@ -138,6 +138,19 @@ La position de l’utilisateur reste dans la mémoire JavaScript de la page.
 Elle n’est pas ajoutée à l’URL ni envoyée à l’API de recherche.
 Les coordonnées fictives ne représentent pas les adresses des établissements.
 La validation sur la version intégrée et sur WebDev reste à effectuer.
+## Installation — Données de démonstration du Sprint 3
+
+Les scripts SQL ont été importés dans une base locale séparée,
+sans modifier la base utilisée pour les essais précédents.
+
+| Vérification | Résultat observé | Statut |
+| --- | --- | --- |
+| Importation des scripts SQL | La structure et les données de démonstration sont importées dans la base de vérification. | Réussi |
+| Commande de démonstration | La commande DEMO-SPRINT3-001 appartient à camille.client@example.com et contient 2 unités à 4,50 $, soit 9,00 $. | Réussi |
+
+Cette vérification porte sur l’importation SQL et les données obtenues.
+Elle ne constitue pas encore un test complet de l’application
+sur une installation neuve.
 
 ## Vérifications restant à effectuer
 
