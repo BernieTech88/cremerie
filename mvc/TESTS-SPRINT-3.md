@@ -92,10 +92,12 @@ owner.t23@example.com.
 | Liste d’un autre propriétaire | Le compte owner.t23@example.com ne voit aucune commande reçue. | Réussi |
 | Requête avec un jeton invalide | Sous le second propriétaire, la requête POST reçoit HTTP 403 et un message de session invalide. | Réussi |
 | Modification d’une commande étrangère | Avec un jeton valide, le second propriétaire reçoit HTTP 403 et « Commande inaccessible. ». Une connexion ultérieure sous Alex confirme que le statut est resté confirmed. | Réussi |
-
-Le parcours administrateur et le cas d’une commande contenant
-des produits de plusieurs propriétaires restent à vérifier.
+| Parcours administrateur | Le compte local admin.t23@example.com voit les deux commandes et confirme une commande initialement pending. Le statut devient confirmed. | Réussi |
+Le formulaire actuel crée une commande pour un seul produit.
+Le scénario d’une commande contenant des produits de plusieurs
+propriétaires n’est pas proposé par l’interface et n’a pas été testé.
 Ces résultats ne constituent pas une validation complète de T23
+
 ### T23 — Sécurisation de la création des commandes
 
 | Vérification | Résultat observé | Statut |
