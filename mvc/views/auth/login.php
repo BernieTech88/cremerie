@@ -53,6 +53,16 @@
                     aria-describedby="login-password-error"
                 {% endif %}
             >
+            <button
+                type="button"
+                class="button"
+                data-password-toggle="login-password"
+                aria-controls="login-password"
+                aria-pressed="false"
+                hidden
+>
+    Afficher le mot de passe
+</button>
             {% if errors.password %}
                 <p id="login-password-error" class="auth-error">
                     {{ errors.password }}

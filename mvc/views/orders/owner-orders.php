@@ -1,7 +1,12 @@
 {% include 'layouts/header.php'
     with {'title': 'Commandes reçues'} %}
 
-<h1>Commandes reçues</h1>
+<h1
+    id="owner-orders-title"
+    data-csrf-token="{{ session.order_status_csrf_token|default('')|e }}"
+>
+    Commandes reçues
+</h1>
 
 {% for order in orders %}
 
@@ -22,9 +27,15 @@
         <form
             method="post"
             action="{{ base }}/owner/orders/status"
+            class="order-status-form"
         >
+        <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ session.order_status_csrf_token|default('')|e }}"
+            >
 
-            <input
+        <input
                 type="hidden"
                 name="id"
                 value="{{ order.id }}"

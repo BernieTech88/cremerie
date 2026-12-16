@@ -38,6 +38,9 @@
         value="{{ shop.name }}"
         required
     >
+        {% if errors.name %}
+        <p class="error">{{ errors.name }}</p>
+    {% endif %}
 
     {#
         Description de la crèmerie.
@@ -84,30 +87,79 @@
     {#
         Ville associée à la crèmerie.
     #}
-    <label for="city_id">
-        Ville
-    </label>
+        <label for="shop-province">Province</label>
+    <select id="shop-province" name="province_id" required>
+        <option value="">Sélectionnez une province</option>
 
-    <select
-        id="city_id"
-        name="city_id"
-        required
-    >
+        {% for province in provinces %}
+            <option
+                value="{{ province.id }}"
+                {% if shop.province_id|default('') == province.id %}selected{% endif %}
+            >
+                {{ province.name }}
+            </option>
+        {% endfor %}
+    </select>
+    {% if errors.province_id %}
+        <p class="error">{{ errors.province_id }}</p>
+    {% endif %}
+
+    <label for="shop-city">Ville</label>
+    <select id="shop-city" name="city_id" required>
+        <option value="">Sélectionnez une ville</option>
 
         {% for city in cities %}
-
             <option
                 value="{{ city.id }}"
-                {% if city.id == shop.city_id %}
-                    selected
-                {% endif %}
+                {% if shop.city_id == city.id %}selected{% endif %}
             >
                 {{ city.name }}
             </option>
-
         {% endfor %}
-
     </select>
+    {% if errors.city_id %}
+        <p class="error">{{ errors.city_id }}</p>
+    {% endif %}
+
+        <p id="coordinates-help">
+        Coordonnées facultatives pour le tri par proximité.
+        Renseignez les deux valeurs avec un point décimal.
+    </p>
+
+    <label for="shop-latitude">Latitude</label>
+    <input
+        id="shop-latitude"
+        type="number"
+        name="latitude"
+        min="-90"
+        max="90"
+        step="any"
+        value="{{ shop.latitude|default('')|e }}"
+        aria-describedby="coordinates-help"
+    >
+    {% if errors.latitude %}
+        <p class="error" role="alert">{{ errors.latitude|e }}</p>
+    {% endif %}
+
+    <label for="shop-longitude">Longitude</label>
+    <input
+        id="shop-longitude"
+        type="number"
+        name="longitude"
+        min="-180"
+        max="180"
+        step="any"
+        value="{{ shop.longitude|default('')|e }}"
+        aria-describedby="coordinates-help"
+    >
+    {% if errors.longitude %}
+        <p class="error" role="alert">{{ errors.longitude|e }}</p>
+    {% endif %}
+
+    {% if errors.coordinates %}
+        <p class="error" role="alert">{{ errors.coordinates|e }}</p>
+    {% endif %}
+    <p id="cities-status" role="status"></p>
 
     {#
         Images déjà enregistrées.
@@ -120,14 +172,26 @@
 
         <div class="shop-gallery">
 
-            {% for image in images %}
+                        {% for image in images %}
+                <div>
+                    <img
+                        src="{{ image.image_url }}"
+                        alt="Photo {{ loop.index }} de la crèmerie"
+                        loading="lazy"
+                    >
 
-                <img
-                    src="{{ image.image_url }}"
-                    alt="Image de la crèmerie"
-                    loading="lazy"
-                >
-
+                    <label>
+                        <input
+                            type="checkbox"
+                            name="delete_images[]"
+                            value="{{ image.id }}"
+                            {% if image.id in shop.delete_images|default([]) %}
+                                checked
+                            {% endif %}
+                        >
+                        Supprimer cette photo
+                    </label>
+                </div>
             {% endfor %}
 
         </div>
@@ -138,6 +202,59 @@
         Ajout ou remplacement d'images.
         Maximum : 3 images.
     #}
+        <fieldset id="shop-images">
+        <legend>Ajouter des photos par URL</legend>
+
+        <p>
+            Maximum de trois photos au total,
+            y compris les photos déjà enregistrées et les fichiers.
+        </p>
+
+        <div id="image-fields">
+            {% set imageUrls = shop.image_urls|default(['']) %}
+
+            {% for imageUrl in imageUrls %}
+                <div class="image-field">
+                    <label for="shop-image-url-{{ loop.index }}">
+                        URL de la photo {{ loop.index }}
+                    </label>
+
+                    <input
+                        id="shop-image-url-{{ loop.index }}"
+                        type="url"
+                        name="image_urls[]"
+                        value="{{ imageUrl }}"
+                        maxlength="255"
+                        placeholder="https://exemple.com/photo.jpg"
+                    >
+
+                    <p class="image-message" role="status"></p>
+
+                    <img
+                        class="image-preview"
+                        alt="Aperçu de la photo {{ loop.index }}"
+                        hidden
+                    >
+
+                    <button type="button" class="image-remove">
+                        Retirer cette photo
+                    </button>
+                </div>
+            {% endfor %}
+        </div>
+
+        <button
+            type="button"
+            id="add-image"
+            class="button button--primary"
+        >
+            Ajouter une autre photo par URL
+        </button>
+
+        {% if errors.images %}
+            <p class="error">{{ errors.images }}</p>
+        {% endif %}
+    </fieldset>
     <label for="images">
         Ajouter des images
     </label>
@@ -189,5 +306,7 @@
     </button>
 
 </form>
+<script src="{{ asset }}/js/cities.js" defer></script>
+<script src="{{ asset }}/js/images.js" defer></script>
 
 {% include 'layouts/footer.php' %}

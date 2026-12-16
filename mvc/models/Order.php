@@ -125,4 +125,109 @@ public function getAllOrders(): array
 
         return $stmt->fetchAll();
     }
+        /**
+     * Commandes contenant uniquement les produits du propriétaire.
+     */
+    public function getByOwner(int $ownerId): array
+    {
+        $sql = "
+            SELECT o.*
+            FROM orders o
+            WHERE EXISTS (
+                SELECT 1
+                FROM order_items oi
+                JOIN products p ON p.id = oi.product_id
+                JOIN shops s ON s.id = p.shop_id
+                WHERE oi.order_id = o.id
+                  AND s.owner_id = :owner_id
+            )
+            AND NOT EXISTS (
+                SELECT 1
+                FROM order_items oi
+                JOIN products p ON p.id = oi.product_id
+                JOIN shops s ON s.id = p.shop_id
+                WHERE oi.order_id = o.id
+                  AND s.owner_id <> :other_owner_id
+            )
+            ORDER BY o.created_at DESC, o.id DESC
+        ";
+
+        $statement = $this->prepare($sql);
+        $statement->execute([
+            'owner_id' => $ownerId,
+            'other_owner_id' => $ownerId,
+        ]);
+
+        return $statement->fetchAll();
+    }
+        /**
+     * Enregistre une commande et son article dans une transaction.
+     */
+    public function createForProduct(
+        int $userId,
+        int $productId,
+        int $quantity
+    ): int {
+        if ($quantity < 1) {
+            throw new \InvalidArgumentException('Quantité invalide.');
+        }
+
+        $this->beginTransaction();
+
+        try {
+            $statement = $this->prepare(
+                'SELECT id FROM products WHERE id = :id FOR UPDATE'
+            );
+            $statement->execute(['id' => $productId]);
+
+            if (!$statement->fetch()) {
+                throw new \InvalidArgumentException('Produit introuvable.');
+            }
+
+            $orderId = $this->insert([
+                'user_id' => $userId,
+                'order_number' => 'CMD-' . bin2hex(random_bytes(12)),
+                'status' => 'pending',
+            ]);
+
+            if ($orderId === false) {
+                throw new \RuntimeException(
+                    'Impossible de créer la commande.'
+                );
+            }
+
+            $statement = $this->prepare(
+                'INSERT INTO order_items (
+                    order_id, product_id, quantity, unit_price, subtotal
+                )
+                SELECT
+                    :order_id, id, :quantity, price, price * :subtotal_quantity
+                FROM products
+                WHERE id = :product_id'
+            );
+
+            $statement->execute([
+                'order_id' => $orderId,
+                'quantity' => $quantity,
+                'subtotal_quantity' => $quantity,
+                'product_id' => $productId,
+            ]);
+
+            if ($statement->rowCount() !== 1) {
+                throw new \RuntimeException(
+                    'Impossible de créer la ligne de commande.'
+                );
+            }
+
+            $this->commit();
+
+            return (int) $orderId;
+        } catch (\Throwable $exception) {
+            if ($this->inTransaction()) {
+                $this->rollBack();
+            }
+
+            throw $exception;
+        }
+    }
 }
