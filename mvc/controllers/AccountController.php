@@ -4,26 +4,17 @@ namespace App\Controllers;
 
 use App\Models\User;
 use App\Models\CustomerProfile;
-use App\Models\City;
 use App\Models\Province;
+use App\Models\City;
 use App\Models\Order;
 use App\Providers\View;
 use App\Providers\Validator;
 
-/**
- * Contrôleur responsable de la gestion du compte client.
- *
- * Routes :
- * - GET  /account              → index
- * - GET  /account/edit         → edit
- * - POST /account/edit         → update
- * - GET  /account/orders       → orders
- * - GET  /account/order/show   → orderShow (?id=5)
- */
 class AccountController
 {
     /**
      * GET /account
+     * Affiche le tableau de bord du client.
      */
     public function index()
     {
@@ -31,27 +22,22 @@ class AccountController
             return View::redirect('login');
         }
 
-        $userId = (int) $_SESSION['user_id'];
+        $user = new User();
+        $profile = new CustomerProfile();
 
-        $userModel    = new User();
-        $profileModel = new CustomerProfile();
-
-        $user    = $userModel->selectId($userId);
-        $profile = $profileModel->findByUserId($userId);
+        $userData = $user->selectId((int) $_SESSION['user_id']);
+        $profileData = $profile->findByUserId((int) $_SESSION['user_id']);
 
         return View::render('account/index', [
-            'title'       => 'Mon compte',
-            'isConnected' => true,
-            'first_name'  => $_SESSION['first_name'] ?? null,
-            'last_name'   => $_SESSION['last_name'] ?? null,
-            'role'        => $_SESSION['role'] ?? null,
-            'user'        => $user,
-            'profile'     => $profile,
+            'title'   => 'Mon compte',
+            'user'    => $userData,
+            'profile' => $profileData ?: []
         ]);
     }
 
     /**
      * GET /account/edit
+     * Affiche le formulaire de modification du profil.
      */
     public function edit()
     {
@@ -61,169 +47,182 @@ class AccountController
 
         $userId = (int) $_SESSION['user_id'];
 
-        $userModel     = new User();
-        $profileModel  = new CustomerProfile();
-        $provinceModel = new Province();
-        $cityModel     = new City();
+        $user = new User();
+        $profileModel = new CustomerProfile();
+        $province = new Province();
+        $city = new City();
 
-        $user    = $userModel->selectId($userId);
-        $profile = $profileModel->findByUserId($userId);
+        $userData = $user->selectId($userId);
+        $profileData = $profileModel->findByUserId($userId);
 
-        $currentProvinceId = null;
-        if (!empty($profile['city_id'])) {
-            $city = $cityModel->selectId((int) $profile['city_id']);
-            if ($city) {
-                $currentProvinceId = (int) $city['province_id'];
-            }
+        if (!$profileData) {
+            $profileData = [];
+        }
+
+        $cities = [];
+        if (!empty($profileData['province_id'])) {
+            $cities = $city->getByProvince((int) $profileData['province_id']);
         }
 
         return View::render('account/edit', [
-            'title'             => 'Modifier mon profil',
-            'isConnected'       => true,
-            'first_name'        => $_SESSION['first_name'] ?? null,
-            'last_name'         => $_SESSION['last_name'] ?? null,
-            'role'              => $_SESSION['role'] ?? null,
-            'user'              => $user,
-            'profile'           => $profile,
-            'provinces'         => $provinceModel->select('name', 'ASC'),
-            'cities'            => $cityModel->select('name', 'ASC'),
-            'currentProvinceId' => $currentProvinceId,
+            'title'     => 'Modifier mon profil',
+            'user'      => $userData,
+            'profile'   => $profileData,
+            'provinces' => $province->select('name'),
+            'cities'    => $cities
         ]);
     }
 
     /**
      * POST /account/edit
+     * Traite la mise à jour du profil.
      */
-    public function update(array $data = [])
+    public function update(array $data)
     {
         if (!isset($_SESSION['user_id'])) {
             return View::redirect('login');
         }
+
         $userId = (int) $_SESSION['user_id'];
-
         $validator = new Validator();
-        $validator->field('first_name', $data['first_name'] ?? '')->required()->max(100);
-        $validator->field('last_name', $data['last_name'] ?? '')->required()->max(100);
-        $validator->field('email', $data['email'] ?? '')->required()->email();
-        if (!empty($data['phone']))       $validator->field('phone', $data['phone'])->max(20);
-        if (!empty($data['postal_code'])) $validator->field('postal_code', $data['postal_code'])->max(20);
 
-        $userModel = new User();
-        $existing = $userModel->unique('email', $data['email'] ?? '');
+        $validator->field('first_name', $data['first_name'] ?? '')
+            ->required()
+            ->max(100);
+
+        $validator->field('last_name', $data['last_name'] ?? '')
+            ->required()
+            ->max(100);
+
+        $validator->field('email', $data['email'] ?? '')
+            ->required()
+            ->email();
+
+        $errors = $validator->getErrors() ?? [];
+
+        // Mot de passe facultatif
+        $password = $data['password'] ?? '';
+        $passwordConfirm = $data['password_confirm'] ?? '';
+
+        if ($password !== '') {
+            $validator->field('password', $password)
+                ->required()
+                ->min(8)
+                ->max(50);
+
+            $validator->field('password_confirm', $passwordConfirm)
+                ->required();
+
+            if ($password !== $passwordConfirm) {
+                $errors['password_confirm'] = 'Les mots de passe ne correspondent pas.';
+            }
+
+            $errors = array_merge($errors, $validator->getErrors() ?? []);
+        }
+
+        // ✅ Vérification de l'unicité de l'email
+        // User::unique() retourne l'utilisateur existant ou false
+        $user = new User();
+        $existing = $user->unique('email', $data['email']);
+
         if ($existing && (int) $existing['id'] !== $userId) {
-            return $this->renderEditWithErrors($userId, $userModel,
-                ['email' => 'Ce courriel est déjà utilisé.'], $data);
+            $errors['email'] = 'Ce courriel est déjà utilisé par un autre compte.';
         }
 
-        if (!$validator->isSuccess()) {
-            return $this->renderEditWithErrors($userId, $userModel,
-                $validator->getErrors(), $data);
+        if (!empty($errors)) {
+            $profileModel = new CustomerProfile();
+            $province = new Province();
+            $city = new City();
+
+            $profileData = $profileModel->findByUserId($userId);
+            $cities = !empty($data['province_id'])
+                ? $city->getByProvince((int) $data['province_id'])
+                : [];
+
+            return View::render('account/edit', [
+                'title'     => 'Modifier mon profil',
+                'errors'    => $errors,
+                'user'      => array_merge($user->selectId($userId), $data),
+                'profile'   => array_merge($profileData ?: [], $data),
+                'provinces' => $province->select('name'),
+                'cities'    => $cities
+            ]);
         }
 
-        $userModel->update([
+        // 1. Mise à jour de la table users
+        $userUpdate = [
             'first_name' => $data['first_name'],
             'last_name'  => $data['last_name'],
-            'email'      => $data['email'],
-        ], $userId);
-
-        $_SESSION['first_name'] = $data['first_name'];
-        $_SESSION['last_name']  = $data['last_name'];
-
-        $profileModel = new CustomerProfile();
-        $profile = $profileModel->findByUserId($userId);
-        $profileData = [
-            'user_id'     => $userId,
-            'phone'       => $data['phone'] ?? null,
-            'address'     => $data['address'] ?? null,
-            'birth_date'  => !empty($data['birth_date']) ? $data['birth_date'] : null,
-            'city_id'     => !empty($data['city_id']) ? (int) $data['city_id'] : null,
-            'postal_code' => $data['postal_code'] ?? null,
+            'email'      => $data['email']
         ];
 
-        if ($profile) {
-            $profileModel->update($profileData, (int) $profile['id']);
-        } else {
-            $profileModel->insert($profileData);
+        if ($password !== '') {
+            $userUpdate['password_hash'] = $user->hashPassword($password);
         }
+
+        $user->update($userUpdate, $userId);
+
+        // 2. Mise à jour de la table customer_profiles
+        $profile = new CustomerProfile();
+        $profile->update([
+            'phone'       => $data['phone'] ?? '',
+            'address'     => $data['address'] ?? '',
+            'province_id' => $data['province_id'] ?? null,
+            'city_id'     => $data['city_id'] ?? null,
+            'postal_code' => $data['postal_code'] ?? ''
+        ], $userId);
+
+        // 3. Mise à jour du prénom en session
+        $_SESSION['first_name'] = $data['first_name'];
 
         return View::redirect('account');
     }
 
     /**
      * GET /account/orders
+     * Affiche les commandes du client.
      */
     public function orders()
     {
         if (!isset($_SESSION['user_id'])) {
             return View::redirect('login');
         }
-        $orderModel = new Order();
+
+        $order = new Order();
+        $orders = $order->getByUser((int) $_SESSION['user_id']);
 
         return View::render('account/orders', [
-            'title'       => 'Mes commandes',
-            'isConnected' => true,
-            'first_name'  => $_SESSION['first_name'] ?? null,
-            'last_name'   => $_SESSION['last_name'] ?? null,
-            'role'        => $_SESSION['role'] ?? null,
-            'orders'      => $orderModel->getByUser((int) $_SESSION['user_id']),
+            'title'  => 'Mes commandes',
+            'orders' => $orders
         ]);
     }
 
     /**
-     * GET /account/order/show?id=5
+     * GET /account/order/show
+     * Affiche le détail d'une commande.
      */
-    public function orderShow(array $data = [])
+    public function orderShow(array $data)
     {
         if (!isset($_SESSION['user_id'])) {
             return View::redirect('login');
         }
 
-        $id = filter_var($data['id'] ?? null, FILTER_VALIDATE_INT,
-            ['options' => ['min_range' => 1]]);
+        $id = filter_var($data['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
         if ($id === false) {
             return View::redirect('account/orders');
         }
 
-        $orderModel = new Order();
-        $order = $orderModel->findByIdAndUser($id, (int) $_SESSION['user_id']);
+        $order = new Order();
+        $orderData = $order->findByIdAndUser($id, (int) $_SESSION['user_id']);
 
-        if (!$order) {
+        if (!$orderData) {
             return View::redirect('account/orders');
         }
 
         return View::render('account/order-show', [
-            'title'       => 'Détail de la commande',
-            'isConnected' => true,
-            'first_name'  => $_SESSION['first_name'] ?? null,
-            'last_name'   => $_SESSION['last_name'] ?? null,
-            'role'        => $_SESSION['role'] ?? null,
-            'order'       => $order,
-            'items'       => $orderModel->getItems($id),
-        ]);
-    }
-
-    /**
-     * Helper privé
-     */
-    private function renderEditWithErrors(int $userId, User $userModel, array $errors, array $old)
-    {
-        $profileModel = new CustomerProfile();
-        $provinceModel = new Province();
-        $cityModel = new City();
-
-        return View::render('account/edit', [
-            'title'             => 'Modifier mon profil',
-            'isConnected'       => true,
-            'first_name'        => $_SESSION['first_name'] ?? null,
-            'last_name'         => $_SESSION['last_name'] ?? null,
-            'role'              => $_SESSION['role'] ?? null,
-            'user'              => $userModel->selectId($userId),
-            'profile'           => $profileModel->findByUserId($userId),
-            'provinces'         => $provinceModel->select('name', 'ASC'),
-            'cities'            => $cityModel->select('name', 'ASC'),
-            'currentProvinceId' => !empty($old['province_id']) ? (int) $old['province_id'] : null,
-            'errors'            => $errors,
-            'old'               => $old,
+            'title' => 'Commande #' . $id,
+            'order' => $orderData,
+            'items' => $order->getItems($id)
         ]);
     }
 }

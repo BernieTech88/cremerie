@@ -11,13 +11,12 @@ use App\Providers\Validator;
 
 /**
  * Contrôleur responsable des requêtes API
- * (AJAX, Favoris, Avis et Recherche).
+ * ( Favoris, Avis et Recherche).
  */
 class ApiController
 {
     /**
-     * Recherche des crèmeries (AJAX).
-     * Version du collègue (sprint-2-tests).
+     * Recherche des crèmeries .
      */
     public function searchShops(array $data = []): void
     {
@@ -51,8 +50,7 @@ class ApiController
     }
 
     /**
-     * Récupère les villes d'une province (AJAX).
-     * Version du collègue (sprint-2-tests).
+     * Récupère les villes d'une province .
      */
     public function citiesByProvince(array $data = []): void
     {
@@ -83,10 +81,9 @@ class ApiController
     }
 
     /**
-     * Ajoute un avis pour une crèmerie.
-     * Version de ta branche (feature/client).
+     * Ajoute un avis pour une crèmerie .
      */
-        public function addReview(array $data = []): void
+    public function addReview(array $data = []): void
     {
         header('Content-Type: application/json; charset=utf-8');
 
@@ -174,90 +171,9 @@ class ApiController
     }
 
     /**
-     * Ajoute une crèmerie aux favoris du client connecté.
-     * Version de ta branche (feature/client).
+     * Ajoute ou retire une crèmerie des favoris .
      */
-    public function ajoutFavoris(array $data)
-    {
-        if (!isset($_SESSION['user_id'])) {
-            return View::redirect('login');
-        }
-
-        $shopId = filter_var(
-            $data['shop_id'] ?? null,
-            FILTER_VALIDATE_INT,
-            [
-                'options' => [
-                    'min_range' => 1
-                ]
-            ]
-        );
-
-        if ($shopId === false) {
-            return View::redirect('shops');
-        }
-
-        $favorite = new Favorite();
-
-        // Vérifie si le favori existe déjà.
-        if (
-            $favorite->isFavorite(
-                $_SESSION['user_id'],
-                $shopId
-            )
-        ) {
-            return View::redirect(
-                'shops/show?id=' . $shopId
-            );
-        }
-
-        // Ajoute la crèmerie aux favoris.
-        $favorite->insert([
-            'user_id' => $_SESSION['user_id'],
-            'shop_id' => $shopId
-        ]);
-
-        return View::redirect(
-            'shops/show?id=' . $shopId
-        );
-    }
-
-    /**
-     * Supprime une crèmerie des favoris du client connecté.
-     * Version de ta branche (feature/client).
-     */
-    public function supprimerFavoris(array $data)
-    {
-        if (!isset($_SESSION['user_id'])) {
-            return View::redirect('login');
-        }
-
-        $shopId = filter_var(
-            $data['shop_id'] ?? null,
-            FILTER_VALIDATE_INT,
-            [
-                'options' => [
-                    'min_range' => 1
-                ]
-            ]
-        );
-
-        if ($shopId === false) {
-            return View::redirect('shops');
-        }
-
-        $favorite = new Favorite();
-
-        $favorite->remove(
-            $_SESSION['user_id'],
-            $shopId
-        );
-
-        return View::redirect(
-            'shops/show?id=' . $shopId
-        );
-    }
-        public function toggleFavorite(array $data = []): void
+    public function toggleFavorite(array $data = []): void
     {
         header('Content-Type: application/json; charset=utf-8');
 

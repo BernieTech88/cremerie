@@ -39,6 +39,52 @@
     --content-width: 75rem;
     --radius: 1rem;
 }
+/* =========================================
+   Thème sombre
+   ========================================= */
+[data-theme="dark"] {
+    --color-background: #1e1618;
+    --color-surface: #2a1f22;
+    --color-text: #f5e9ea;
+    --color-accent: #f8ad9d;
+    --color-border: #4a3a3d;
+}
+
+[data-theme="dark"] body {
+    background-color: var(--color-background);
+    color: var(--color-text);
+}
+
+[data-theme="dark"] .site-header {
+    background-color: #120c0e;
+}
+
+[data-theme="dark"] .shop-form input,
+[data-theme="dark"] .shop-form select,
+[data-theme="dark"] .shop-form textarea,
+[data-theme="dark"] .auth-form input,
+[data-theme="dark"] .shop-filters input,
+[data-theme="dark"] .shop-filters select {
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    border-color: var(--color-border);
+}
+
+[data-theme="dark"] .shop-table th {
+    background-color: #120c0e;
+    color: var(--color-text);
+}
+
+[data-theme="dark"] .shop-table td {
+    border-bottom-color: var(--color-border);
+}
+
+[data-theme="dark"] .auth-card,
+[data-theme="dark"] .shop-detail__info,
+[data-theme="dark"] .shop-review {
+    background-color: var(--color-surface);
+    border-color: var(--color-border);
+}
 
 *,
 *::before,
