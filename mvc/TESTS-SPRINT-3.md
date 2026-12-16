@@ -151,6 +151,27 @@ sans modifier la base utilisée pour les essais précédents.
 Cette vérification porte sur l’importation SQL et les données obtenues.
 Elle ne constitue pas encore un test complet de l’application
 sur une installation neuve.
+## WebDev — Vérifications du 16 décembre 2026
+
+Navigateur : Microsoft Edge.
+Compte client : client1@yahoo.com.
+
+| Vérification | Résultat observé | Statut |
+| --- | --- | --- |
+| Connexion client | Le compte client1 accède à son profil. | Réussi |
+| Changement de thème | Le thème clair/sombre change et les textes restent lisibles. | Réussi |
+| Conservation du thème | Le choix est conservé après actualisation. | Réussi |
+| Ajout aux favoris | Le bouton devient Retirer des favoris et un message confirme l’ajout. | Réussi |
+| Persistance du favori | La crèmerie apparaît dans Mes favoris. | Réussi |
+| Retrait du favori | Après retrait, la crèmerie disparaît de Mes favoris. | Réussi |
+| Publication d’un avis | Un avis de test noté 4/5 est ajouté sans rechargement complet. | Réussi |
+| Persistance de l’avis | L’avis reste présent après actualisation. | Réussi |
+| Refus d’un second avis | Un message indique qu’un avis a déjà été publié ; aucun doublon n’apparaît. | Réussi |
+| Moyenne des avis | Cone Blueut affiche 4,0/5 pour un avis. | Réussi |
+| Tri par proximité | L’option Les plus proches est absente du menu après actualisation. | Non validé |
+
+Ces résultats concernent la version hébergée observée.
+Ils ne constituent pas encore une validation complète du Sprint 3.
 
 ## Vérifications restant à effectuer
 
