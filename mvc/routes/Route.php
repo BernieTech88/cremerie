@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Routes;
-use App\Models\Log;
+
 
 
 class Route {
@@ -42,7 +42,7 @@ class Route {
             PHP_URL_PATH
         );
          //Journalisation
-        Log::saveLog($urlPath);
+
 
         $method = $_SERVER['REQUEST_METHOD'];
 

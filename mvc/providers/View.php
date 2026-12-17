@@ -14,6 +14,7 @@ class View {
         $twig = new Environment($loader);
         $twig->addGlobal('asset', ASSET);
         $twig->addGlobal('base', BASE);
+        $twig->addGlobal('session', $_SESSION ?? []);
 
          /*
          echo "<pre>";
@@ -26,7 +27,8 @@ class View {
     }
 
     static public function redirect(string $url){
-        header('location:'.BASE.'/'.$url);
+        header('Location:'.BASE.'/'.$url);
+        exit;
     }
 
 }

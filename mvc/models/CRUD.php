@@ -3,8 +3,37 @@ namespace App\Models;
 
  abstract class CRUD extends \PDO {
 
-    final public function __construct(){
-        parent::__construct('mysql:host=localhost; dbname=location_voitures; port=3306; charset=utf8', 'root', 'a@d8Mi2B+L$t');
+        final public function __construct(){
+        $configFile = __DIR__ . '/../config.local.php';
+
+        if (!is_file($configFile)) {
+            throw new \RuntimeException(
+                'Le fichier config.local.php est manquant.'
+            );
+        }
+
+        $config = require $configFile;
+
+        $dsn = 'mysql:host=' . $config['host']
+            . ';port=' . $config['port']
+            . ';dbname=' . $config['database']
+            . ';charset=utf8mb4';
+
+        parent::__construct(
+            $dsn,
+            $config['username'],
+            $config['password']
+        );
+
+        $this->setAttribute(
+            \PDO::ATTR_ERRMODE,
+            \PDO::ERRMODE_EXCEPTION
+        );
+
+        $this->setAttribute(
+            \PDO::ATTR_DEFAULT_FETCH_MODE,
+            \PDO::FETCH_ASSOC
+        );
     }
 
     final public function select($field = null, $order = "ASC"):array{
