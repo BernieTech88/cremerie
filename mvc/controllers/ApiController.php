@@ -5,6 +5,7 @@ namespace App\Controllers;
 use App\Models\Review;
 use App\Models\Favorite;
 use App\Models\Shop;
+use App\Providers\Coordinates;
 use App\Models\City;
 use App\Providers\View;
 use App\Providers\Validator;
@@ -77,10 +78,19 @@ class ApiController
             ['options' => ['min_range' => 1]]
         ) ?: 0;
 
-        $sort = ($data['sort'] ?? '') === 'desc' ? 'desc' : 'asc';
+        $sortInput = $data['sort'] ?? 'asc';
+        $sort = in_array($sortInput, ['asc', 'desc', 'proximity'], true)
+            ? $sortInput : 'asc';
+        $position = Coordinates::fromRequest($data);
+        if ($sort === 'proximity' && $position === null) {
+            http_response_code(422);
+            echo json_encode(['error' => 'Veuillez autoriser une position valide pour le tri par proximité.'], JSON_UNESCAPED_UNICODE);
+            return;
+        }
+        header('Cache-Control: no-store');
 
         $shop = new Shop();
-        $shops = $shop->search($search, $provinceId, $cityId, $sort);
+        $shops = $shop->search($search, $provinceId, $cityId, $sort, $position[0] ?? null, $position[1] ?? null);
 
         echo json_encode(
             ['shops' => $shops],

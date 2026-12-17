@@ -1,0 +1,78 @@
+/* =========================================
+   Thème clair (par défaut)
+   ========================================= */
+:root {
+    --color-background: #fff6ef;
+    --color-surface: #ffffff;
+    --color-text: #33141a;
+    --color-accent: #f8ad9d;
+    --color-border: #dec9c5;
+}
+
+/* =========================================
+   Thème sombre
+   ========================================= */
+[data-theme="dark"] {
+    --color-background: #1e1618;
+    --color-surface: #2a1f22;
+    --color-text: #f5e9ea;
+    --color-accent: #f8ad9d;
+    --color-border: #4a3a3d;
+}
+
+/* Ajustements spécifiques */
+[data-theme="dark"] .site-header {
+    background-color: #120c0e;
+}
+
+[data-theme="dark"] .shop-form input,
+[data-theme="dark"] .shop-form select,
+[data-theme="dark"] .shop-form textarea,
+[data-theme="dark"] .auth-form input,
+[data-theme="dark"] .shop-filters input,
+[data-theme="dark"] .shop-filters select {
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    border-color: var(--color-border);
+}
+
+[data-theme="dark"] .shop-table th {
+    background-color: #120c0e;
+    color: var(--color-text);
+}
+
+[data-theme="dark"] .shop-table td {
+    border-bottom-color: var(--color-border);
+}
+
+[data-theme="dark"] .auth-card,
+[data-theme="dark"] .shop-detail__info,
+[data-theme="dark"] .shop-review {
+    background-color: var(--color-surface);
+    border-color: var(--color-border);
+}
+
+/* =========================================
+   Correction des liens de navigation en thème sombre
+   ========================================= */
+[data-theme="dark"] .site-nav__link {
+    color: var(--color-text);
+}
+
+[data-theme="dark"] .site-nav__link:hover {
+    color: var(--color-accent);
+}
+
+/* Le bouton de déconnexion (button--primary) garde son fond accentué,
+   mais on s'assure que le texte reste lisible */
+[data-theme="dark"] .site-header .button--primary {
+    color: #33141a;
+    background-color: var(--color-accent);
+}
+#theme-toggle { cursor: pointer; background: transparent; border: 1px solid currentColor; border-radius: 0.5rem; padding: 0.5rem; }
+#theme-toggle[hidden] { display: none; }
+/* Keep the header and primary actions readable independently of body variables. */
+[data-theme="dark"] .site-logo,
+[data-theme="dark"] .site-brand__tagline { color: #f5e9ea; }
+[data-theme="dark"] .button--primary { color: #33141a; }
+[data-theme="dark"] .auth-form select { background: var(--color-surface); color: var(--color-text); }

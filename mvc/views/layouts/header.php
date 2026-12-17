@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ title|default('Crèmerie') }} — Cône Fraise</title>
     <link rel="stylesheet" href="{{ asset }}/css/style.css">
+    <link rel="stylesheet" href="{{ asset }}/css/theme.css">
+    <script src="{{ asset }}/js/theme.js" defer></script>
 
     {% if extra_css is defined and extra_css %}
         {% for css in extra_css %}

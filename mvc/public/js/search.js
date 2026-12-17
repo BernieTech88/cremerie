@@ -6,7 +6,7 @@ if (form && results) {
     const tbody = results.querySelector("tbody");
     const resetLink = form.querySelector("a");
     let currentRequest = 0;
-        let userPosition = null;
+    let userPosition = null;
 
     function getUserPosition() {
         if (userPosition) {
@@ -37,51 +37,14 @@ if (form && results) {
         });
     }
 
-    function distanceFromUser(shop, position) {
-        const latitude = Number(shop.latitude);
-        const longitude = Number(shop.longitude);
-
-        if (
-            shop.latitude == null || shop.latitude === ""
-            || shop.longitude == null || shop.longitude === ""
-            || !Number.isFinite(latitude)
-            || !Number.isFinite(longitude)
-            || Math.abs(latitude) > 90
-            || Math.abs(longitude) > 180
-        ) {
-            return Infinity;
-        }
-
-        const radians = (degrees) => degrees * Math.PI / 180;
-        const deltaLatitude = radians(latitude - position.latitude);
-        const deltaLongitude = radians(longitude - position.longitude);
-
-        const a = Math.sin(deltaLatitude / 2) ** 2
-            + Math.cos(radians(position.latitude))
-            * Math.cos(radians(latitude))
-            * Math.sin(deltaLongitude / 2) ** 2;
-
-        return 6371 * 2 * Math.asin(Math.sqrt(
-            Math.min(1, Math.max(0, a))
-        ));
-    }
-
-    const proximityOption = document.getElementById("sort-proximity");
-
-    if (proximityOption && navigator.geolocation) {
-        proximityOption.hidden = false;
-        proximityOption.disabled = false;
-    }
-
     async function searchShops(updateHistory = true) {
         const requestId = ++currentRequest;
         const params = new URLSearchParams(new FormData(form));
         const apiUrl = new URL("api/search", form.action);
-        apiUrl.search = params.toString();
 
         status.textContent = "Recherche en cours…";
 
-                try {
+        try {
             const byProximity = params.get("sort") === "proximity";
             let position = null;
 
@@ -94,29 +57,25 @@ if (form && results) {
                 }
             }
 
-            const response = await fetch(apiUrl);
-
-            if (!response.ok) {
-                throw new Error("Erreur de recherche");
+            const apiParams = new URLSearchParams(params);
+            if (byProximity) {
+                apiParams.set("lat", String(position.latitude));
+                apiParams.set("lng", String(position.longitude));
             }
+            apiUrl.search = apiParams.toString();
+            const response = await fetch(apiUrl, { headers: { Accept: "application/json" } });
 
             const data = await response.json();
+            if (!response.ok) {
+                throw new Error(data.error || "Erreur de recherche");
+            }
+            if (!Array.isArray(data.shops)) {
+                throw new Error("Réponse du serveur invalide.");
+            }
 
             // Ignorer une ancienne réponse si une autre recherche a commencé.
             if (requestId !== currentRequest) {
                 return;
-            }
-            if (byProximity) {
-                data.shops.sort((first, second) => {
-                    const firstDistance = distanceFromUser(first, position);
-                    const secondDistance = distanceFromUser(second, position);
-
-                    if (firstDistance < secondDistance) return -1;
-                    if (firstDistance > secondDistance) return 1;
-
-                    return first.name.localeCompare(second.name, "fr")
-                        || Number(first.id) - Number(second.id);
-                });
             }
             tbody.replaceChildren();
 
@@ -130,10 +89,10 @@ if (form && results) {
                     shop.address
                 ]) {
                     const cell = document.createElement("td");
-                                        cell.textContent = value ?? "";
+                    cell.textContent = value ?? "";
 
                     if (byProximity && row.children.length === 0) {
-                        const distance = distanceFromUser(shop, position);
+                        const distance = shop.distance == null ? NaN : Number(shop.distance);
                         const distanceText = Number.isFinite(distance)
                             ? `${distance.toLocaleString("fr-CA", {
                                 maximumFractionDigits: 1,
@@ -190,13 +149,17 @@ if (form && results) {
                 return;
             }
 
-                status.textContent =
+            status.textContent =
                 error.message || "Recherche impossible. Veuillez réessayer.";
         }
     }
 
     form.addEventListener("submit", function (event) {
         event.preventDefault();
+        searchShops();
+    });
+
+    form.elements.sort.addEventListener("change", () => {
         searchShops();
     });
 
@@ -213,6 +176,7 @@ if (form && results) {
         form.elements.city_id.value = "";
         form.elements.sort.value = "asc";
 
+        form.dispatchEvent(new CustomEvent("filters-restored", { detail: { city: "" } }));
         searchShops();
     });
 
@@ -228,15 +192,16 @@ if (form && results) {
                 ? requestedSort
                 : "asc";
 
-               searchShops(false);
+        form.dispatchEvent(new CustomEvent("filters-restored", {
+            detail: { city: params.get("city_id") || "" },
+        }));
+        searchShops(false);
     });
 
     const initialParams = new URLSearchParams(window.location.search);
 
     if (
         initialParams.get("sort") === "proximity"
-        && proximityOption
-        && !proximityOption.disabled
     ) {
         form.elements.sort.value = "proximity";
         searchShops(false);

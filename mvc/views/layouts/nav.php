@@ -18,6 +18,7 @@
                        MENU SPÉCIFIQUE ADMINISTRATEUR
                        ========================================== #}
                     {% if session.role == 'admin' %}
+                        <li><a class="site-nav__link" href="{{ base }}/owner/orders">Commandes reçues</a></li>
 
                         <li>
                             <a class="site-nav__link" href="{{ base }}/shops/owned">
@@ -133,6 +134,11 @@
 
                 {% endif %}
 
+                <li>
+                    <button type="button" id="theme-toggle" class="site-nav__link"
+                        aria-label="Basculer le thème clair / sombre"
+                        aria-pressed="false" title="Thème clair / sombre" hidden>🌙</button>
+                </li>
             </ul>
         </nav>
     </div>

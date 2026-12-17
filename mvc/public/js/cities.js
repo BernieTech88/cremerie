@@ -88,3 +88,24 @@ if (provinceSelect && citySelect && citiesStatus) {
     // Conserver la ville si la page revient avec des erreurs de formulaire.
     loadCities(citySelect.value);
 }
+
+// Annuaire : filtrer les villes déjà fournies par le serveur.
+const directoryForm = document.getElementById("shop-filters");
+if (directoryForm) {
+    const province = directoryForm.elements.province_id;
+    const city = directoryForm.elements.city_id;
+    const allCities = Array.from(city.options).map((option) => option.cloneNode(true));
+    function filterDirectoryCities(selected = city.value) {
+        city.replaceChildren(...allCities
+            .filter((option) => !option.value || !province.value
+                || option.dataset.province === province.value)
+            .map((option) => option.cloneNode(true)));
+        city.value = selected;
+        if (city.selectedIndex < 0) city.value = "";
+    }
+    province.addEventListener("change", () => filterDirectoryCities(""));
+    directoryForm.addEventListener("filters-restored", (event) => {
+        filterDirectoryCities(event.detail?.city ?? city.value);
+    });
+    filterDirectoryCities();
+}

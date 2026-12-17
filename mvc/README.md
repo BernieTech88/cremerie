@@ -10,7 +10,7 @@ Les dépendances PHP sont gérées avec Composer.
 ## Installation locale
 
 Exécuter les commandes depuis le dossier contenant composer.json et router.php
-(dossier mvc dans le dépôt, ou Cremerie-Sprint2 dans l’archive).
+(dossier mvc dans le dépôt et dans l’archive du Sprint 3).
 
 ### 1. Installer les dépendances
 
@@ -118,7 +118,11 @@ La version locale comprend :
 
 Les crèmeries sans coordonnées apparaissent à la fin du tri par
 proximité. Les distances sont calculées à vol d’oiseau.
-La position de l’utilisateur n’est pas envoyée à l’API de recherche.
+Pour ce tri, la latitude et la longitude autorisées sont envoyées
+à notre API de recherche, qui calcule la distance en SQL (Haversine).
+Elles ne sont pas ajoutées à l’URL de navigation ni enregistrées en base
+par l’application. Elles figurent dans la requête API et peuvent donc
+apparaître dans les journaux HTTP du serveur.
 
 Les vérifications locales sont détaillées dans TESTS-SPRINT-3.md.
 Elles comprennent les accès entre comptes, les validations,
@@ -127,9 +131,13 @@ l’affichage mobile et la navigation au clavier.
 Les modifications de Dmytro sont proposées dans la PR no 1 :
 https://github.com/BernieTech88/cremerie/pull/1
 
-Branche proposée : integration/sprint-3-dmytro.
-La fusion, la coordination avec les autres travaux du Sprint 3
-et les vérifications finales sur WebDev restent à effectuer.
+La PR no 1 a été fusionnée dans integration/sprint-2.
+Cette archive combine la base docs/sprint-3-webdev (02120f0) et
+les apports de fusion/merge-sprint-3 (d1c6669), en conservant les
+validations et protections des commandes du Sprint 3.
+Le thème clair/sombre et les scripts d’avis et de favoris de Bernard
+sont intégrés. La vérification de cette archive dans l’environnement
+local et le déploiement de cette version combinée restent à confirmer.
 Les contrôles restant du Sprint 2 sont décrits dans TESTS-SPRINT-2.md.
 
 Les scripts SQL fournissent les données initiales.
@@ -137,3 +145,18 @@ Les comptes supplémentaires, produits, commandes et coordonnées
 fictives créés pendant les essais locaux ne sont pas inclus
 automatiquement dans ces scripts.
 Les URL contenant localhost doivent être adaptées pour l’hébergement.
+
+## Version combinée — installation et hébergement
+
+Les scripts d’installation SQL sont réservés à une nouvelle base de
+ démonstration. Ne pas les importer sur la base WebDev existante.
+Le fichier seed-locations.sql associe les villes aux provinces par code
+et évite de dépendre de leurs identifiants numériques.
+
+Le dossier vendor/ est produit par composer install. config.local.php
+est propre à chaque ordinateur : conserver la configuration existante
+lors de la copie des fichiers, sans la partager ni l’écraser.
+Après déploiement de la version combinée, vérifier au minimum :
+connexion, profil, détail d’une commande, thème et tri par proximité.
+Les résultats WebDev du 16 décembre concernent la version observée ce
+jour-là, et ne prouvent pas le déploiement de cette nouvelle archive.

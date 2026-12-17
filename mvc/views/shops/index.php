@@ -9,7 +9,7 @@
             id="search"
             type="search"
             name="search"
-            value="{{ search }}"
+            value="{{ search|e }}"
         >
     </div>
 
@@ -53,7 +53,7 @@
             <option value="desc" {% if sort == 'desc' %}selected{% endif %}>
                 Z à A
             </option>
-                        <option value="proximity" id="sort-proximity" hidden disabled>
+                        <option value="proximity" id="sort-proximity" {% if sort == 'proximity' %}selected{% endif %}>
                 Les plus proches
             </option>
         </select>
@@ -65,6 +65,8 @@
 
     <a href="{{ base }}/shops">Réinitialiser</a>
 </form>
+
+<noscript><p>Le tri par proximité nécessite JavaScript. Les filtres et le tri alphabétique restent disponibles.</p></noscript>
 
 <section id="shop-results" aria-label="Résultats de recherche">
     <p role="status">{{ shops|length }} crèmerie(s) trouvée(s).</p>
@@ -115,6 +117,7 @@
 
 
 
+<script src="{{ asset }}/js/cities.js" defer></script>
 <script src="{{ asset }}/js/search.js" defer></script>
 
 {% include 'layouts/footer.php' %}

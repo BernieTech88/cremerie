@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Models\Shop;
+use App\Providers\Coordinates;
 use App\Models\City;
 use App\Models\Province;
 use App\Models\ShopImage;
@@ -36,14 +37,17 @@ class ShopController
             ['options' => ['min_range' => 1]]
         ) ?: 0;
 
-        $sort = ($data['sort'] ?? '') === 'desc' ? 'desc' : 'asc';
+        $sortInput = $data['sort'] ?? 'asc';
+        $sort = in_array($sortInput, ['asc', 'desc', 'proximity'], true)
+            ? $sortInput : 'asc';
+        $position = Coordinates::fromRequest($data);
 
         $shop = new Shop();
         $province = new Province();
         $city = new City();
 
         return View::render('shops/index', [
-            'shops' => $shop->search($search, $provinceId, $cityId, $sort),
+            'shops' => $shop->search($search, $provinceId, $cityId, $sort, $position[0] ?? null, $position[1] ?? null),
             'provinces' => $province->select('name'),
             'cities' => $city->select('name'),
             'search' => $search,

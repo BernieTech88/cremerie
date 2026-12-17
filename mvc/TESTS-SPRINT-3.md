@@ -134,8 +134,9 @@ Coordonnées fictives utilisées uniquement pour les essais locaux :
 | Actualisation | Le filtre, le tri par proximité et les distances sont rétablis après F5. | Réussi |
 | Historique du navigateur | Après réinitialisation, Retour restaure le filtre et le tri par proximité. | Réussi |
 
-La position de l’utilisateur reste dans la mémoire JavaScript de la page.
-Elle n’est pas ajoutée à l’URL ni envoyée à l’API de recherche.
+Dans la version locale initiale testée, la distance était calculée
+côté navigateur, sans transmission de la position à l’API.
+La version combinée décrite ci-dessous utilise maintenant un calcul SQL.
 Les coordonnées fictives ne représentent pas les adresses des établissements.
 La validation sur la version intégrée et sur WebDev reste à effectuer.
 ## Installation — Données de démonstration du Sprint 3
@@ -177,3 +178,46 @@ Ils ne constituent pas encore une validation complète du Sprint 3.
 
 - Vérifier les limites de longueur et les autres formats invalides.
 - Effectuer les vérifications sur la version intégrée, puis sur WebDev.
+
+
+## Version combinée préparée le 17 décembre 2026
+
+Sources : docs/sprint-3-webdev (02120f0) et
+fusion/merge-sprint-3 (d1c6669).
+
+Conservation des fonctionnalités de profil, validation JavaScript,
+checkEmail, contrôles de rôle et de propriété, CSRF, transaction des
+commandes, navigation clavier et espacements mobiles.
+Intégration du thème et des scripts commentés de favoris/avis de Bernard.
+La proximité utilise désormais la position autorisée transmise à l’API,
+une validation des plages et un calcul Haversine SQL avec paramètres
+ distincts. Les établissements sans coordonnées restent en fin de liste.
+Les villes sont associées par code de province, sans identifiants fixes.
+
+Les essais historiques ci-dessus restent associés à leurs versions et
+ environnements respectifs. Ils ne sont pas présentés comme des essais
+ exécutés sur la version combinée. Le contrôle final dans l’environnement
+Windows/MySQL et sur WebDev reste à consigner après application.
+
+### Contrôles de préparation de la version combinée
+
+- Syntaxe PHP : 31 fichiers hors vues, vérifiés avec PHP 8.5 WebAssembly
+  et un analyseur configuré pour la grammaire PHP 8.2.
+- Syntaxe Twig : 23 modèles analysés avec Twig 3.30.
+- Syntaxe JavaScript : tous les fichiers contrôlés avec Node.js.
+- Essais DOM simulés : demande de position, paramètres API, filtres,
+  réinitialisation, historique, restauration de ville, thème, mots de
+  passe et refus de géolocalisation vérifiés.
+- Validation des coordonnées : 9 cas, dont zéro, limites, valeurs
+  hors limites, tableau et valeurs manquantes.
+- Recherche SQL : 9 assertions sur SQLite avec fonctions mathématiques
+  enregistrées (distance nulle, environ 111,2 km pour un degré,
+  filtres, ordre alphabétique, coordonnées absentes et invalides).
+  Cet essai ne remplace pas l’exécution du SQL sur MySQL.
+- Les fichiers du profil, de la protection et de la transaction des
+  commandes et de la validation des mots de passe sont conservés à
+  l’identique par rapport à l’archive source de Dmytro.
+
+Limites : pas de validation de cette version combinée sur la base MySQL
+Windows ni sur WebDev dans cet environnement. Un contrôle final court
+reste nécessaire avant de déclarer cette archive entièrement validée.
