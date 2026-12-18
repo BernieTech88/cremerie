@@ -45,13 +45,16 @@
     </div>
 
     <div>
-        <label for="sort">Ordre alphabétique</label>
+        <label for="sort">Trier par</label>
         <select id="sort" name="sort">
             <option value="asc" {% if sort == 'asc' %}selected{% endif %}>
                 A à Z
             </option>
             <option value="desc" {% if sort == 'desc' %}selected{% endif %}>
                 Z à A
+            </option>
+            <option value="proximity" id="sort-proximity" hidden disabled>
+                Les plus proches
             </option>
         </select>
     </div>
@@ -110,8 +113,7 @@
     </p>
 {% endif %}
 
-
-
+<script src="{{ asset }}/js/cities.js" defer></script>
 <script src="{{ asset }}/js/search.js" defer></script>
 
 {% include 'layouts/footer.php' %}

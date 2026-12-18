@@ -67,7 +67,7 @@ Route::post('/api/cities', 'ApiController@citiesByProvince');
 Route::post('/api/favorite', 'ApiController@toggleFavorite');
 Route::post('/api/review', 'ApiController@addReview');
 Route::post('/api/upload-image', 'ApiController@uploadImage');
-
+Route::post('/api/check-email', 'ApiController@checkEmail');
 // ==========================================
 // COMMANDES REÇUES (Owner / Admin)
 // ==========================================
