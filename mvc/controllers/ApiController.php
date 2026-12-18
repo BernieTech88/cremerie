@@ -18,36 +18,50 @@ class ApiController
     /**
      * Recherche des crèmeries .
      */
-    public function searchShops(array $data = []): void
-    {
-        header('Content-Type: application/json; charset=utf-8');
 
-        $search = is_string($data['search'] ?? null)
-            ? trim($data['search'])
-            : '';
+     public function searchShops(array $data = []): void
+{
+    header('Content-Type: application/json; charset=utf-8');
 
-        $provinceId = filter_var(
-            $data['province_id'] ?? 0,
-            FILTER_VALIDATE_INT,
-            ['options' => ['min_range' => 1]]
-        ) ?: 0;
+    $search = is_string($data['search'] ?? null)
+        ? trim($data['search'])
+        : '';
 
-        $cityId = filter_var(
-            $data['city_id'] ?? 0,
-            FILTER_VALIDATE_INT,
-            ['options' => ['min_range' => 1]]
-        ) ?: 0;
+    $provinceId = filter_var(
+        $data['province_id'] ?? 0,
+        FILTER_VALIDATE_INT,
+        ['options' => ['min_range' => 1]]
+    ) ?: 0;
 
-        $sort = ($data['sort'] ?? '') === 'desc' ? 'desc' : 'asc';
+    $cityId = filter_var(
+        $data['city_id'] ?? 0,
+        FILTER_VALIDATE_INT,
+        ['options' => ['min_range' => 1]]
+    ) ?: 0;
 
-        $shop = new Shop();
-        $shops = $shop->search($search, $provinceId, $cityId, $sort);
+    // Gestion du tri : asc, desc ou proximity
+    $sortInput = $data['sort'] ?? 'asc';
+    $sort = in_array($sortInput, ['asc', 'desc', 'proximity'], true)
+        ? $sortInput
+        : 'asc';
 
-        echo json_encode(
-            ['shops' => $shops],
-            JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR
-        );
-    }
+    // Coordonnées utilisateur envoyées par search.js
+    $lat = isset($data['lat']) && is_numeric($data['lat'])
+        ? (float) $data['lat']
+        : null;
+
+    $lng = isset($data['lng']) && is_numeric($data['lng'])
+        ? (float) $data['lng']
+        : null;
+
+    $shop = new Shop();
+    $shops = $shop->search($search, $provinceId, $cityId, $sort, $lat, $lng);
+
+    echo json_encode(
+        ['shops' => $shops],
+        JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR
+    );
+}
 
     /**
      * Récupère les villes d'une province .

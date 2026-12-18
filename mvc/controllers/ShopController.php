@@ -15,44 +15,57 @@ use App\Providers\Validator;
 class ShopController
 {
     /**
-     * GET /shops
-     * Affiche la liste de toutes les crèmeries (pour tous).
-     */
-    public function index(array $data = [])
-    {
-        $search = is_string($data['search'] ?? null)
-            ? trim($data['search'])
-            : '';
+ * GET /shops
+ * Affiche la liste de toutes les crèmeries (pour tous).
+ */
+public function index(array $data = [])
+{
+    $search = is_string($data['search'] ?? null)
+        ? trim($data['search'])
+        : '';
 
-        $provinceId = filter_var(
-            $data['province_id'] ?? 0,
-            FILTER_VALIDATE_INT,
-            ['options' => ['min_range' => 1]]
-        ) ?: 0;
+    $provinceId = filter_var(
+        $data['province_id'] ?? 0,
+        FILTER_VALIDATE_INT,
+        ['options' => ['min_range' => 1]]
+    ) ?: 0;
 
-        $cityId = filter_var(
-            $data['city_id'] ?? 0,
-            FILTER_VALIDATE_INT,
-            ['options' => ['min_range' => 1]]
-        ) ?: 0;
+    $cityId = filter_var(
+        $data['city_id'] ?? 0,
+        FILTER_VALIDATE_INT,
+        ['options' => ['min_range' => 1]]
+    ) ?: 0;
 
-        $sort = ($data['sort'] ?? '') === 'desc' ? 'desc' : 'asc';
+    // Gestion du tri : asc, desc ou proximity
+    $sortInput = $data['sort'] ?? 'asc';
+    $sort = in_array($sortInput, ['asc', 'desc', 'proximity'], true)
+        ? $sortInput
+        : 'asc';
 
-        $shop = new Shop();
-        $province = new Province();
-        $city = new City();
+    // Coordonnées utilisateur (envoyées par search.js si géolocalisation active)
+    $lat = isset($data['lat']) && is_numeric($data['lat'])
+        ? (float) $data['lat']
+        : null;
 
-        return View::render('shops/index', [
-            'shops' => $shop->search($search, $provinceId, $cityId, $sort),
-            'provinces' => $province->select('name'),
-            'cities' => $city->select('name'),
-            'search' => $search,
-            'province_id' => $provinceId,
-            'city_id' => $cityId,
-            'sort' => $sort,
-            'role' => $_SESSION['role'] ?? null
-        ]);
-    }
+    $lng = isset($data['lng']) && is_numeric($data['lng'])
+        ? (float) $data['lng']
+        : null;
+
+    $shop = new Shop();
+    $province = new Province();
+    $city = new City();
+
+    return View::render('shops/index', [
+        'shops' => $shop->search($search, $provinceId, $cityId, $sort, $lat, $lng),
+        'provinces' => $province->select('name'),
+        'cities' => $city->select('name'),
+        'search' => $search,
+        'province_id' => $provinceId,
+        'city_id' => $cityId,
+        'sort' => $sort,
+        'role' => $_SESSION['role'] ?? null
+    ]);
+}
 
     /**
      * GET /shops/owned
