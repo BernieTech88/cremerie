@@ -6,65 +6,102 @@ use App\Models\Review;
 use App\Models\Favorite;
 use App\Models\Shop;
 use App\Models\City;
+use App\Models\User;
 use App\Providers\View;
 use App\Providers\Validator;
 
 /**
  * Contrôleur responsable des requêtes API
- * ( Favoris, Avis et Recherche).
+ * (Favoris, Avis, Recherche, Villes, Vérification courriel).
  */
 class ApiController
 {
     /**
-     * Recherche des crèmeries .
+     * Vérifie la disponibilité d’un courriel à l’inscription.
      */
+    public function checkEmail(array $data = []): void
+    {
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store');
 
-     public function searchShops(array $data = []): void
-{
-    header('Content-Type: application/json; charset=utf-8');
+        $email = is_string($data['email'] ?? null)
+            ? trim($data['email'])
+            : '';
 
-    $search = is_string($data['search'] ?? null)
-        ? trim($data['search'])
-        : '';
+        if (
+            $email === ''
+            || strlen($email) > 255
+            || !filter_var($email, FILTER_VALIDATE_EMAIL)
+        ) {
+            http_response_code(422);
 
-    $provinceId = filter_var(
-        $data['province_id'] ?? 0,
-        FILTER_VALIDATE_INT,
-        ['options' => ['min_range' => 1]]
-    ) ?: 0;
+            echo json_encode([
+                'error' => 'Veuillez saisir un courriel valide.'
+            ], JSON_UNESCAPED_UNICODE);
 
-    $cityId = filter_var(
-        $data['city_id'] ?? 0,
-        FILTER_VALIDATE_INT,
-        ['options' => ['min_range' => 1]]
-    ) ?: 0;
+            return;
+        }
 
-    // Gestion du tri : asc, desc ou proximity
-    $sortInput = $data['sort'] ?? 'asc';
-    $sort = in_array($sortInput, ['asc', 'desc', 'proximity'], true)
-        ? $sortInput
-        : 'asc';
+        $user = new User();
+        $available = !$user->unique('email', $email);
 
-    // Coordonnées utilisateur envoyées par search.js
-    $lat = isset($data['lat']) && is_numeric($data['lat'])
-        ? (float) $data['lat']
-        : null;
-
-    $lng = isset($data['lng']) && is_numeric($data['lng'])
-        ? (float) $data['lng']
-        : null;
-
-    $shop = new Shop();
-    $shops = $shop->search($search, $provinceId, $cityId, $sort, $lat, $lng);
-
-    echo json_encode(
-        ['shops' => $shops],
-        JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR
-    );
-}
+        echo json_encode([
+            'available' => $available,
+            'message' => $available
+                ? 'Ce courriel est disponible.'
+                : 'Ce courriel est déjà utilisé.'
+        ], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+    }
 
     /**
-     * Récupère les villes d'une province .
+     * Recherche des crèmeries (AJAX) avec tri par proximité.
+     */
+    public function searchShops(array $data = []): void
+    {
+        header('Content-Type: application/json; charset=utf-8');
+
+        $search = is_string($data['search'] ?? null)
+            ? trim($data['search'])
+            : '';
+
+        $provinceId = filter_var(
+            $data['province_id'] ?? 0,
+            FILTER_VALIDATE_INT,
+            ['options' => ['min_range' => 1]]
+        ) ?: 0;
+
+        $cityId = filter_var(
+            $data['city_id'] ?? 0,
+            FILTER_VALIDATE_INT,
+            ['options' => ['min_range' => 1]]
+        ) ?: 0;
+
+        // Gestion du tri : asc, desc ou proximity
+        $sortInput = $data['sort'] ?? 'asc';
+        $sort = in_array($sortInput, ['asc', 'desc', 'proximity'], true)
+            ? $sortInput
+            : 'asc';
+
+        // Coordonnées utilisateur envoyées par search.js
+        $lat = isset($data['lat']) && is_numeric($data['lat'])
+            ? (float) $data['lat']
+            : null;
+
+        $lng = isset($data['lng']) && is_numeric($data['lng'])
+            ? (float) $data['lng']
+            : null;
+
+        $shop = new Shop();
+        $shops = $shop->search($search, $provinceId, $cityId, $sort, $lat, $lng);
+
+        echo json_encode(
+            ['shops' => $shops],
+            JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR
+        );
+    }
+
+    /**
+     * Récupère les villes d'une province (AJAX).
      */
     public function citiesByProvince(array $data = []): void
     {
@@ -95,7 +132,7 @@ class ApiController
     }
 
     /**
-     * Ajoute un avis pour une crèmerie .
+     * Ajoute un avis pour une crèmerie.
      */
     public function addReview(array $data = []): void
     {
@@ -185,7 +222,7 @@ class ApiController
     }
 
     /**
-     * Ajoute ou retire une crèmerie des favoris .
+     * Ajoute ou retire une crèmerie des favoris.
      */
     public function toggleFavorite(array $data = []): void
     {
